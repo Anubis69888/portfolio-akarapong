@@ -371,18 +371,65 @@
       mix-blend-mode: overlay;
       opacity: 0.48;
     }
-    .card-hint {
-      position: absolute;
-      bottom: 0;
-      font-size: 0.76rem;
-      color: var(--muted);
-      background: rgba(15, 10, 25, 0.8);
-      border: 1px solid var(--border);
-      padding: 0.3rem 0.85rem;
-      border-radius: 999px;
-      z-index: 6;
-      white-space: nowrap;
+    .card-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 4;
+      width: 100%;
     }
+    .card-footer-slot {
+      margin-top: 1.15rem;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 8;
+    }
+    .card-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(15, 10, 25, 0.82);
+      border: 1px solid var(--border);
+      padding: 0.36rem 0.95rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .card-hint.hidden {
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      position: absolute;
+    }
+    .qr-zoom-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.56rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.92), rgba(168, 85, 247, 0.92));
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(124, 58, 237, 0.38);
+      opacity: 0;
+      transform: translateY(8px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .qr-zoom-btn.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .qr-zoom-btn:hover { transform: translateY(-2px) scale(1.02); }
+    .qr-zoom-btn:active { transform: scale(0.96); }
 
     /* ===== SECTIONS ===== */
     section.block {
@@ -811,54 +858,54 @@
         <div class="meta-pill"><strong>อายุ:</strong> 21 ปี</div>
         <div class="meta-pill"><strong>วันเกิด:</strong> 16 ก.พ. 2559</div>
       </div>
-
-      <div class="hero-actions">
-        <button class="btn btn-primary" id="flipBtn" type="button">🔄 พลิกการ์ด 3D</button>
-        <button class="btn btn-outline" id="openQrBtn" type="button">📱 ขยาย QR Facebook</button>
-      </div>
     </div>
 
     <!-- Real 3D Hanging Lanyard Card -->
-    <div class="card-zone" id="cardZone">
-      <svg id="strapSvg" aria-hidden="true">
-        <defs>
-          <linearGradient id="purpleStrap" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#07050c" stop-opacity="0" />
-            <stop offset="32%" stop-color="#4c1d95" stop-opacity="0.55" />
-            <stop offset="65%" stop-color="#7c3aed" stop-opacity="0.95" />
-            <stop offset="100%" stop-color="#9333ea" stop-opacity="1" />
-          </linearGradient>
-          <linearGradient id="strapShadowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#000" stop-opacity="0" />
-            <stop offset="45%" stop-color="#000" stop-opacity="0.35" />
-            <stop offset="100%" stop-color="#000" stop-opacity="0.55" />
-          </linearGradient>
-          <linearGradient id="stitchGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#ddd6fe" stop-opacity="0" />
-            <stop offset="40%" stop-color="#ddd6fe" stop-opacity="0.15" />
-            <stop offset="100%" stop-color="#ddd6fe" stop-opacity="0.36" />
-          </linearGradient>
-        </defs>
-        <path id="strapShadow" stroke="url(#strapShadowGrad)" stroke-width="24" stroke-linecap="round" fill="none" />
-        <path id="strapPath" stroke="url(#purpleStrap)" stroke-width="20" stroke-linecap="round" fill="none" />
-        <path id="strapStitch" stroke="url(#stitchGrad)" stroke-width="2" stroke-dasharray="6 9" fill="none" />
-      </svg>
+    <div class="card-col">
+      <div class="card-zone" id="cardZone">
+        <svg id="strapSvg" aria-hidden="true">
+          <defs>
+            <linearGradient id="purpleStrap" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#07050c" stop-opacity="0" />
+              <stop offset="32%" stop-color="#4c1d95" stop-opacity="0.55" />
+              <stop offset="65%" stop-color="#7c3aed" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#9333ea" stop-opacity="1" />
+            </linearGradient>
+            <linearGradient id="strapShadowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#000" stop-opacity="0" />
+              <stop offset="45%" stop-color="#000" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#000" stop-opacity="0.55" />
+            </linearGradient>
+            <linearGradient id="stitchGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ddd6fe" stop-opacity="0" />
+              <stop offset="40%" stop-color="#ddd6fe" stop-opacity="0.15" />
+              <stop offset="100%" stop-color="#ddd6fe" stop-opacity="0.36" />
+            </linearGradient>
+          </defs>
+          <path id="strapShadow" stroke="url(#strapShadowGrad)" stroke-width="24" stroke-linecap="round" fill="none" />
+          <path id="strapPath" stroke="url(#purpleStrap)" stroke-width="20" stroke-linecap="round" fill="none" />
+          <path id="strapStitch" stroke="url(#stitchGrad)" stroke-width="2" stroke-dasharray="6 9" fill="none" />
+        </svg>
 
-      <div class="card-stage" id="cardStage">
-        <div class="lanyard-clip"></div>
-        <div class="card-3d" id="card3d">
-          <div class="card-face card-front">
-            <img src="images/card-front.png" alt="ด้านหน้าการ์ด อัครพงษ์ มะสะพันธ์" />
-            <div class="glare" id="glareFront"></div>
-          </div>
-          <div class="card-face card-back">
-            <img src="images/card-back.png" alt="ด้านหลังการ์ด Contact Me QR" />
-            <div class="glare" id="glareBack"></div>
+        <div class="card-stage" id="cardStage">
+          <div class="lanyard-clip"></div>
+          <div class="card-3d" id="card3d">
+            <div class="card-face card-front">
+              <img src="images/card-front.png" alt="ด้านหน้าการ์ด อัครพงษ์ มะสะพันธ์" />
+              <div class="glare" id="glareFront"></div>
+            </div>
+            <div class="card-face card-back">
+              <img src="images/card-back.png" alt="ด้านหลังการ์ด Contact Me QR" />
+              <div class="glare" id="glareBack"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="card-hint">ลากเพื่อเหวี่ยง · แตะ 2 ครั้งเพื่อพลิกด้านหลัง</div>
+      <div class="card-footer-slot">
+        <div class="card-hint" id="cardHint">ลากเพื่อเหวี่ยง · แตะ 2 ครั้งเพื่อพลิกการ์ด</div>
+        <button class="qr-zoom-btn" id="qrZoomBtn" type="button">🔍 ขยายซูมดู QR Code</button>
+      </div>
     </div>
   </header>
 
@@ -1076,11 +1123,19 @@
     window.addEventListener('resize', recalc);
     recalc();
 
+    const cardHint = document.getElementById('cardHint');
+    const qrZoomBtn = document.getElementById('qrZoomBtn');
+    let hasFlippedOnce = false;
+
     function flipCard() {
       targetFlip = targetFlip === 0 ? 180 : 0;
       vx += (targetFlip === 180 ? 1 : -1) * 5;
+      if (!hasFlippedOnce) {
+        hasFlippedOnce = true;
+        cardHint.classList.add('hidden');
+      }
+      qrZoomBtn.classList.toggle('visible', targetFlip === 180);
     }
-    document.getElementById('flipBtn').addEventListener('click', flipCard);
 
     stage.addEventListener('pointerdown', (e) => {
       const now = Date.now();
@@ -1189,7 +1244,7 @@
     // QR Modal
     const qrModal = document.getElementById('qrModal');
     const openQr = () => qrModal.classList.add('open');
-    document.getElementById('openQrBtn').addEventListener('click', openQr);
+    qrZoomBtn.addEventListener('click', openQr);
     document.getElementById('fbCardBtn').addEventListener('click', openQr);
     document.getElementById('closeQrBtn').addEventListener('click', () => qrModal.classList.remove('open'));
     qrModal.addEventListener('click', (e) => {
