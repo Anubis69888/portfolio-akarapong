@@ -197,11 +197,12 @@
     }
 
     .hero-name {
-      font-size: clamp(2.25rem, 6vw, 4.45rem);
+      font-size: clamp(1.65rem, 5.2vw, 3.6rem);
       font-weight: 700;
-      line-height: 1.12;
-      letter-spacing: -0.025em;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
       margin-bottom: 0.45rem;
+      white-space: nowrap;
     }
     .hero-name .grad {
       background: linear-gradient(110deg, #fff 5%, #c4b5fd 52%, #a855f7 100%);
@@ -284,6 +285,10 @@
     .btn-outline:hover { background: rgba(168, 85, 247, 0.14); transform: translateY(-2px); }
 
     /* ===== 3D HANGING LANYARD CARD ===== */
+    .hero > div:first-child {
+      position: relative;
+      z-index: 10;
+    }
     .card-zone {
       position: relative;
       height: clamp(390px, 56vw, 500px);
@@ -292,6 +297,7 @@
       align-items: center;
       justify-content: flex-start;
       padding-top: 10px;
+      z-index: 4;
     }
     #strapSvg {
       position: absolute;
@@ -300,7 +306,7 @@
       width: 100%;
       height: calc(100% + 60px);
       pointer-events: none;
-      z-index: 3;
+      z-index: 1;
       overflow: visible;
     }
     .card-stage {
@@ -792,7 +798,7 @@
         <span>Generative AI Specialist</span>
       </div>
       <h1 class="hero-name">
-        <span class="grad">อัครพงษ์</span><br />มะสะพันธ์
+        <span class="grad">อัครพงษ์</span> มะสะพันธ์
       </h1>
       <div class="hero-en">Akarapong Masapunt · “ป้าย”</div>
       <p class="hero-summary">
@@ -816,15 +822,26 @@
     <div class="card-zone" id="cardZone">
       <svg id="strapSvg" aria-hidden="true">
         <defs>
-          <linearGradient id="purpleStrap" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#4c1d95" />
-            <stop offset="50%" stop-color="#9333ea" />
-            <stop offset="100%" stop-color="#4c1d95" />
+          <linearGradient id="purpleStrap" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#07050c" stop-opacity="0" />
+            <stop offset="32%" stop-color="#4c1d95" stop-opacity="0.55" />
+            <stop offset="65%" stop-color="#7c3aed" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#9333ea" stop-opacity="1" />
+          </linearGradient>
+          <linearGradient id="strapShadowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#000" stop-opacity="0" />
+            <stop offset="45%" stop-color="#000" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="#000" stop-opacity="0.55" />
+          </linearGradient>
+          <linearGradient id="stitchGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ddd6fe" stop-opacity="0" />
+            <stop offset="40%" stop-color="#ddd6fe" stop-opacity="0.15" />
+            <stop offset="100%" stop-color="#ddd6fe" stop-opacity="0.36" />
           </linearGradient>
         </defs>
-        <path id="strapShadow" stroke="rgba(0,0,0,0.55)" stroke-width="24" stroke-linecap="round" fill="none" />
+        <path id="strapShadow" stroke="url(#strapShadowGrad)" stroke-width="24" stroke-linecap="round" fill="none" />
         <path id="strapPath" stroke="url(#purpleStrap)" stroke-width="20" stroke-linecap="round" fill="none" />
-        <path id="strapStitch" stroke="rgba(221,214,254,0.32)" stroke-width="2" stroke-dasharray="6 9" fill="none" />
+        <path id="strapStitch" stroke="url(#stitchGrad)" stroke-width="2" stroke-dasharray="6 9" fill="none" />
       </svg>
 
       <div class="card-stage" id="cardStage">
