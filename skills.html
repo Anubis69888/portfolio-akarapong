@@ -139,15 +139,41 @@
       padding: 0; overflow: hidden; display: flex; flex-direction: column;
     }
     .proj-thumb {
-      height: 150px;
+      height: 195px;
       background: linear-gradient(135deg, #2e1065 0%, #5b21b6 55%, #160c28 100%);
       display: flex; align-items: center; justify-content: center; font-size: 2.4rem;
-      border-bottom: 1px solid var(--border); position: relative;
+      border-bottom: 1px solid var(--border); position: relative; overflow: hidden;
     }
     .proj-tag {
-      position: absolute; left: 0.85rem; top: 0.85rem;
+      position: absolute; left: 0.75rem; top: 0.75rem; z-index: 5;
       font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 999px;
-      background: rgba(7, 5, 12, 0.68); color: var(--lavender); border: 1px solid var(--border);
+      background: rgba(7, 5, 12, 0.76); color: var(--lavender); border: 1px solid var(--border);
+      pointer-events: none;
+    }
+    .mini-3d-wrap {
+      width: 108px; height: 160px; perspective: 900px; cursor: pointer;
+    }
+    .mini-3d {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotateY(-12deg) rotateX(6deg);
+    }
+    .mini-3d-wrap:hover .mini-3d {
+      transform: rotateY(8deg) rotateX(2deg) translateY(-3px);
+    }
+    .mini-3d-wrap.flipped .mini-3d {
+      transform: rotateY(180deg);
+    }
+    .mini-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: 10px; overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55), 0 0 0 1px rgba(196,181,253,0.35);
+    }
+    .mini-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mini-back { transform: rotateY(180deg); }
+    .proj-video {
+      width: 100%; height: 100%; object-fit: cover; display: block; background: #07050c;
     }
     .proj-body { padding: 1.15rem 1.25rem; }
     .proj-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.3rem; }
@@ -264,17 +290,32 @@
     <h2 class="sec-title">🎨 ตัวอย่างผลงาน &amp; โปรเจกต์</h2>
     <div class="grid-3">
       <div class="panel proj-card">
-        <div class="proj-thumb"><span class="proj-tag">AI + Canva</span>🪪</div>
+        <div class="proj-thumb">
+          <span class="proj-tag">AI + Canva</span>
+          <div class="mini-3d-wrap" id="miniCard3d" title="แตะเพื่อพลิกการ์ด 3D">
+            <div class="mini-3d">
+              <div class="mini-face">
+                <img src="images/card-front.png" alt="ด้านหน้าการ์ด 3D" />
+              </div>
+              <div class="mini-face mini-back">
+                <img src="images/card-back.png" alt="ด้านหลังการ์ด QR" />
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="proj-body">
           <div class="proj-title">การ์ดแนะนำตัว 2 ด้าน (3D)</div>
-          <div class="proj-desc">ออกแบบการ์ดโทนม่วง–ขาว พร้อม QR Code ติดต่อ และนำมาทำเป็นเว็บการ์ด 3D ที่หมุนและเหวี่ยงได้จริง</div>
+          <div class="proj-desc">แตะที่การ์ดเพื่อพลิกดูด้านหลังได้จริง พร้อม QR Code ติดต่อโทนม่วง–ขาว</div>
         </div>
       </div>
       <div class="panel proj-card">
-        <div class="proj-thumb" style="background: linear-gradient(135deg, #3b0764, #7e22ce, #120822);"><span class="proj-tag">Digital Media</span>🎬</div>
+        <div class="proj-thumb" style="background: #07050c;">
+          <span class="proj-tag">Digital Media</span>
+          <video class="proj-video" src="videos/demo.mp4" autoplay loop muted playsinline controls></video>
+        </div>
         <div class="proj-body">
           <div class="proj-title">ออกแบบสื่อภาพและคลิปวิดีโอ</div>
-          <div class="proj-desc">สร้างภาพประกอบและคลิปสั้นด้วย AI ตัดต่อพร้อมข้อความและดนตรีประกอบที่เข้ากับธีมงาน</div>
+          <div class="proj-desc">ตัวอย่างวิดีโอที่ฝังเล่นได้จริง (สามารถอัปโหลดไฟล์ .mp4 ของคุณมาแทนที่ <code>videos/demo.mp4</code> บน GitHub ได้ทันที)</div>
         </div>
       </div>
       <div class="panel proj-card">
@@ -319,6 +360,10 @@
         toolDesc.textContent = chip.dataset.desc;
       });
     });
+    const miniCard3d = document.getElementById('miniCard3d');
+    if (miniCard3d) {
+      miniCard3d.addEventListener('click', () => miniCard3d.classList.toggle('flipped'));
+    }
   </script>
 </body>
 </html>
