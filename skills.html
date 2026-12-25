@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ทักษะและความสามารถ — อัครพงษ์ มะสะพันธ์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07050c;
+      --surface: rgba(18, 12, 31, 0.78);
+      --surface-hover: rgba(29, 19, 49, 0.88);
+      --border: rgba(196, 181, 253, 0.14);
+      --border-strong: rgba(168, 85, 247, 0.45);
+      --purple-deep: #4c1d95;
+      --purple: #7c3aed;
+      --purple-bright: #a855f7;
+      --lavender: #ddd6fe;
+      --text: #f8f6ff;
+      --muted: #a69bb8;
+      --radius: 22px;
+      --container: 1120px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: clip;
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .bg-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .bg-layer::before {
+      content: ''; position: absolute; right: -18vw; top: -12vh; width: 62vw; height: 120vh;
+      background: linear-gradient(138deg, rgba(124, 58, 237, 0.19) 0%, rgba(76, 29, 149, 0.05) 48%, transparent 72%);
+      transform: skewX(-18deg);
+    }
+    .bg-layer::after {
+      content: ''; position: absolute; left: -15vw; bottom: -20vh; width: 55vw; height: 60vh;
+      background: radial-gradient(circle, rgba(147, 51, 234, 0.14) 0%, transparent 68%);
+    }
+    .grid-lines {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.024) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse at 50% 25%, #000 35%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 25%, #000 35%, transparent 82%);
+    }
+    .nav-wrap {
+      position: fixed; top: max(0.85rem, env(safe-area-inset-top)); left: 0; right: 0;
+      display: flex; justify-content: center; z-index: 60; padding: 0 0.75rem; pointer-events: none;
+    }
+    nav {
+      pointer-events: auto; display: flex; align-items: center; gap: 0.25rem; padding: 0.35rem;
+      border-radius: 999px; background: rgba(11, 7, 20, 0.8);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 12px 36px rgba(0,0,0,0.48);
+    }
+    nav a {
+      color: var(--muted); text-decoration: none; font-size: clamp(0.74rem, 2.2vw, 0.84rem);
+      font-weight: 500; padding: 0.42rem clamp(0.58rem, 2.3vw, 0.95rem);
+      border-radius: 999px; white-space: nowrap; transition: color 0.2s, background 0.2s;
+    }
+    nav a:hover, nav a.active { color: #fff; background: rgba(168, 85, 247, 0.22); }
+    nav a.nav-cta { background: linear-gradient(135deg, var(--purple), var(--purple-bright)); color: #fff; }
+    .container {
+      position: relative; z-index: 2; max-width: var(--container); width: 100%; margin: 0 auto;
+      padding: clamp(5.8rem, 11vh, 7.5rem) clamp(1rem, 4vw, 2rem) 3rem; flex: 1;
+    }
+    .kicker {
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.78rem; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--purple-bright); font-weight: 600; margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-size: clamp(1.9rem, 4.8vw, 3.1rem); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.65rem;
+    }
+    .subtitle {
+      color: var(--muted); font-size: 0.98rem; max-width: 600px; margin-bottom: 2.25rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin-top: 1.3rem; }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: clamp(1.35rem, 3vw, 2rem); backdrop-filter: blur(12px);
+      transition: border-color 0.22s, background 0.22s, transform 0.22s;
+    }
+    .panel:hover { border-color: var(--border-strong); background: var(--surface-hover); transform: translateY(-2px); }
+    .skill-row { margin-bottom: 1.4rem; }
+    .skill-row:last-child { margin-bottom: 0; }
+    .skill-head { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 0.45rem; }
+    .pct { font-family: 'Space Grotesk', sans-serif; color: var(--lavender); font-weight: 600; }
+    .bar-track { height: 11px; border-radius: 999px; background: rgba(255,255,255,0.07); overflow: hidden; }
+    .bar-fill {
+      height: 100%; width: 0; border-radius: 999px;
+      background: linear-gradient(90deg, var(--purple-deep), var(--purple), var(--purple-bright));
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tools-grid { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.2rem; }
+    .tool-chip {
+      padding: 0.52rem 0.95rem; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03); color: var(--text); font-family: inherit;
+      font-size: 0.86rem; cursor: pointer; transition: all 0.18s ease;
+    }
+    .tool-chip:hover { border-color: var(--purple-bright); }
+    .tool-chip.active {
+      background: linear-gradient(135deg, var(--purple-deep), var(--purple));
+      border-color: var(--lavender); color: #fff; box-shadow: 0 8px 22px rgba(124, 58, 237, 0.35);
+    }
+    .tool-desc {
+      padding: 1.05rem 1.2rem; border-radius: 14px;
+      background: rgba(124, 58, 237, 0.11); border: 1px solid var(--border);
+      font-size: 0.92rem; color: #ebe4f9; min-height: 4.5rem;
+    }
+    .cap-num {
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.78rem; color: var(--purple-bright);
+      font-weight: 700; margin-bottom: 0.45rem;
+    }
+    .cap-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .cap-desc { font-size: 0.88rem; color: var(--muted); }
+    .page-nav {
+      display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 2.25rem; flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.72rem 1.25rem;
+      border-radius: 12px; font-family: inherit; font-size: 0.9rem; font-weight: 500;
+      text-decoration: none; border: 1px solid var(--border); color: var(--lavender);
+      background: rgba(255,255,255,0.04); transition: all 0.2s;
+    }
+    .btn:hover { border-color: var(--purple-bright); background: rgba(168, 85, 247, 0.16); transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), var(--purple-bright));
+      color: #fff; border-color: transparent;
+    }
+    footer {
+      position: relative; z-index: 2; text-align: center;
+      padding: 2rem 1rem calc(2rem + env(safe-area-inset-bottom));
+      color: var(--muted); font-size: 0.82rem; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <div class="grid-lines"></div>
+
+  <div class="nav-wrap">
+    <nav aria-label="เมนูหลัก">
+      <a href="index.html">หน้าแรก</a>
+      <a href="skills.html" class="active">ทักษะ</a>
+      <a href="education.html">การศึกษา</a>
+      <a href="experience.html">ประสบการณ์</a>
+      <a href="index.html#contact" class="nav-cta">ติดต่อ</a>
+    </nav>
+  </div>
+
+  <main class="container">
+    <div class="kicker">Skills &amp; Toolkit</div>
+    <h1>ทักษะและความสามารถ</h1>
+    <p class="subtitle">รวมทักษะการทำงาน การสื่อสาร และเครื่องมือดิจิทัลที่ใช้สร้างสรรค์ผลงานจริง</p>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="skill-row">
+          <div class="skill-head"><span>ด้านการทำงาน</span><span class="pct">90%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-pct="90%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-head"><span>ด้านการสื่อสาร</span><span class="pct">80%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-pct="80%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-head"><span>ด้านการใช้ AI</span><span class="pct">40%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-pct="40%"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="tools-grid">
+          <button class="tool-chip active" data-desc="ใช้ AI ออกแบบสื่อดิจิทัล ภาพกราฟิก และคลิปวิดีโอเพื่อสร้างสรรค์งานที่ทันสมัยและดึงดูดสายตา">✨ Generative AI</button>
+          <button class="tool-chip" data-desc="จัดทำเอกสารราชการ รายงาน และหนังสือสำคัญได้อย่างเป็นระเบียบและรอบคอบ">Microsoft Word</button>
+          <button class="tool-chip" data-desc="ออกแบบสไลด์นำเสนอให้เข้าใจง่าย จัดวางโครงสร้างชัดเจนและน่าสนใจ">PowerPoint</button>
+          <button class="tool-chip" data-desc="จัดการข้อมูล ตาราง และคำนวณเบื้องต้นเพื่อสนับสนุนงานภายในหน่วยงาน">Microsoft Excel</button>
+          <button class="tool-chip" data-desc="ออกแบบสื่อภาพ โปสเตอร์ การ์ดแนะนำตัว และเรซูเม่สไตล์โมเดิร์น">Canva</button>
+        </div>
+        <div class="tool-desc" id="toolDesc">
+          ใช้ AI ออกแบบสื่อดิจิทัล ภาพกราฟิก และคลิปวิดีโอเพื่อสร้างสรรค์งานที่ทันสมัยและดึงดูดสายตา
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="panel">
+        <div class="cap-num">01 / CREATIVE AI</div>
+        <div class="cap-title">ออกแบบสื่อดิจิทัล &amp; วิดีโอ</div>
+        <p class="cap-desc">ประยุกต์ใช้เครื่องมือ Generative AI และ Canva เพื่อสร้างงานภาพและคลิปที่ทันสมัย น่าจดจำ</p>
+      </div>
+      <div class="panel">
+        <div class="cap-num">02 / PRECISION</div>
+        <div class="cap-title">รอบคอบและใส่ใจรายละเอียด</div>
+        <p class="cap-desc">ดูแลงานเอกสารและตรวจสอบความเรียบร้อยได้อย่างเป็นระบบและแม่นยำ</p>
+      </div>
+      <div class="panel">
+        <div class="cap-num">03 / TEAMWORK</div>
+        <div class="cap-title">สื่อสารและทำงานเป็นทีม</div>
+        <p class="cap-desc">ประสานงานและสนับสนุนงานภายในหน่วยงานได้อย่างราบรื่น</p>
+      </div>
+    </div>
+
+    <div class="page-nav">
+      <a class="btn" href="index.html">← กลับหน้าแรก</a>
+      <a class="btn btn-primary" href="education.html">ไปหน้าการศึกษา →</a>
+    </div>
+  </main>
+
+  <footer>© 2026 อัครพงษ์ มะสะพันธ์ (ป้าย) · Akarapong Masapunt</footer>
+
+  <script>
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.bar-fill').forEach((bar) => {
+        bar.style.width = bar.dataset.pct;
+      });
+    });
+    const toolDesc = document.getElementById('toolDesc');
+    document.querySelectorAll('.tool-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.tool-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        toolDesc.textContent = chip.dataset.desc;
+      });
+    });
+  </script>
+</body>
+</html>

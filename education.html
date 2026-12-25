@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ประวัติการศึกษา — อัครพงษ์ มะสะพันธ์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07050c;
+      --surface: rgba(18, 12, 31, 0.78);
+      --surface-hover: rgba(29, 19, 49, 0.88);
+      --border: rgba(196, 181, 253, 0.14);
+      --border-strong: rgba(168, 85, 247, 0.45);
+      --purple-deep: #4c1d95;
+      --purple: #7c3aed;
+      --purple-bright: #a855f7;
+      --lavender: #ddd6fe;
+      --text: #f8f6ff;
+      --muted: #a69bb8;
+      --radius: 22px;
+      --container: 1000px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); overflow-x: clip; line-height: 1.65;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .bg-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bg-layer::before {
+      content: ''; position: absolute; right: -18vw; top: -12vh; width: 62vw; height: 120vh;
+      background: linear-gradient(138deg, rgba(124, 58, 237, 0.19) 0%, rgba(76, 29, 149, 0.05) 48%, transparent 72%);
+      transform: skewX(-18deg);
+    }
+    .bg-layer::after {
+      content: ''; position: absolute; left: -15vw; bottom: -20vh; width: 55vw; height: 60vh;
+      background: radial-gradient(circle, rgba(147, 51, 234, 0.14) 0%, transparent 68%);
+    }
+    .grid-lines {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.024) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse at 50% 25%, #000 35%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 25%, #000 35%, transparent 82%);
+    }
+    .nav-wrap {
+      position: fixed; top: max(0.85rem, env(safe-area-inset-top)); left: 0; right: 0;
+      display: flex; justify-content: center; z-index: 60; padding: 0 0.75rem; pointer-events: none;
+    }
+    nav {
+      pointer-events: auto; display: flex; align-items: center; gap: 0.25rem; padding: 0.35rem;
+      border-radius: 999px; background: rgba(11, 7, 20, 0.8);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 12px 36px rgba(0,0,0,0.48);
+    }
+    nav a {
+      color: var(--muted); text-decoration: none; font-size: clamp(0.74rem, 2.2vw, 0.84rem);
+      font-weight: 500; padding: 0.42rem clamp(0.58rem, 2.3vw, 0.95rem);
+      border-radius: 999px; white-space: nowrap; transition: color 0.2s, background 0.2s;
+    }
+    nav a:hover, nav a.active { color: #fff; background: rgba(168, 85, 247, 0.22); }
+    nav a.nav-cta { background: linear-gradient(135deg, var(--purple), var(--purple-bright)); color: #fff; }
+    .container {
+      position: relative; z-index: 2; max-width: var(--container); width: 100%; margin: 0 auto;
+      padding: clamp(5.8rem, 11vh, 7.5rem) clamp(1rem, 4vw, 2rem) 3rem; flex: 1;
+    }
+    .kicker {
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.78rem; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--purple-bright); font-weight: 600; margin-bottom: 0.5rem;
+    }
+    h1 { font-size: clamp(1.9rem, 4.8vw, 3.1rem); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.65rem; }
+    .subtitle { color: var(--muted); font-size: 0.98rem; max-width: 600px; margin-bottom: 2rem; }
+    .gpa-chart {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: end;
+      height: 170px; padding: 1.25rem 1.5rem 1rem; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--border); margin-bottom: 1.75rem;
+    }
+    .gpa-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 0.4rem; }
+    .gpa-val { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; color: var(--lavender); }
+    .gpa-bar {
+      width: 100%; max-width: 72px; border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(to top, var(--purple-deep), var(--purple-bright));
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.32);
+    }
+    .gpa-lbl { font-size: 0.82rem; color: var(--muted); }
+    .timeline { position: relative; padding-left: 1.65rem; display: grid; gap: 1rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 6px; top: 12px; bottom: 12px; width: 2px;
+      background: linear-gradient(to bottom, var(--purple-bright), rgba(168,85,247,0.16));
+    }
+    .edu-item {
+      position: relative; padding: 1.3rem 1.5rem; border-radius: 18px;
+      background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .edu-item::before {
+      content: ''; position: absolute; left: -1.55rem; top: 1.55rem; width: 12px; height: 12px;
+      border-radius: 50%; background: var(--bg); border: 2.5px solid var(--purple-bright);
+      box-shadow: 0 0 12px var(--purple-bright);
+    }
+    .edu-item:hover, .edu-item.active { border-color: var(--purple-bright); background: rgba(124, 58, 237, 0.14); }
+    .edu-head { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .edu-title { font-weight: 600; font-size: 1.08rem; }
+    .gpa-badge {
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.82rem; font-weight: 700;
+      padding: 0.22rem 0.7rem; border-radius: 999px; background: rgba(168, 85, 247, 0.22);
+      color: var(--lavender); border: 1px solid rgba(196, 181, 253, 0.35);
+    }
+    .edu-sub { font-size: 0.94rem; color: var(--muted); margin-top: 0.35rem; }
+    .page-nav { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 2.25rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.72rem 1.25rem;
+      border-radius: 12px; font-family: inherit; font-size: 0.9rem; font-weight: 500;
+      text-decoration: none; border: 1px solid var(--border); color: var(--lavender);
+      background: rgba(255,255,255,0.04); transition: all 0.2s;
+    }
+    .btn:hover { border-color: var(--purple-bright); background: rgba(168, 85, 247, 0.16); transform: translateY(-2px); }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), var(--purple-bright)); color: #fff; border-color: transparent; }
+    footer {
+      position: relative; z-index: 2; text-align: center;
+      padding: 2rem 1rem calc(2rem + env(safe-area-inset-bottom));
+      color: var(--muted); font-size: 0.82rem; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <div class="grid-lines"></div>
+
+  <div class="nav-wrap">
+    <nav aria-label="เมนูหลัก">
+      <a href="index.html">หน้าแรก</a>
+      <a href="skills.html">ทักษะ</a>
+      <a href="education.html" class="active">การศึกษา</a>
+      <a href="experience.html">ประสบการณ์</a>
+      <a href="index.html#contact" class="nav-cta">ติดต่อ</a>
+    </nav>
+  </div>
+
+  <main class="container">
+    <div class="kicker">Education</div>
+    <h1>ประวัติการศึกษา</h1>
+    <p class="subtitle">พัฒนาการด้านการเรียนที่เติบโตอย่างต่อเนื่อง จาก GPA 3.20 สู่ 3.90 และ 4.00</p>
+
+    <div class="gpa-chart" aria-label="กราฟผลการเรียน GPA">
+      <div class="gpa-col">
+        <span class="gpa-val">3.20</span>
+        <div class="gpa-bar" style="height: 55%;"></div>
+        <span class="gpa-lbl">ม.ต้น</span>
+      </div>
+      <div class="gpa-col">
+        <span class="gpa-val">3.90</span>
+        <div class="gpa-bar" style="height: 78%;"></div>
+        <span class="gpa-lbl">ปวช.</span>
+      </div>
+      <div class="gpa-col">
+        <span class="gpa-val">4.00</span>
+        <div class="gpa-bar" style="height: 92%;"></div>
+        <span class="gpa-lbl">ปวส.</span>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="edu-item active">
+        <div class="edu-head">
+          <div class="edu-title">ประกาศนียบัตรวิชาชีพชั้นสูง (ปวส. — กำลังศึกษาอยู่)</div>
+          <span class="gpa-badge">GPA 4.00</span>
+        </div>
+        <div class="edu-sub">วิทยาลัยการอาชีพนครนายก · สาขาเทคโนโลยีธุรกิจดิจิทัล</div>
+      </div>
+      <div class="edu-item">
+        <div class="edu-head">
+          <div class="edu-title">ประกาศนียบัตรวิชาชีพ (ปวช.)</div>
+          <span class="gpa-badge">GPA 3.90</span>
+        </div>
+        <div class="edu-sub">วิทยาลัยการอาชีพนครนายก · สาขาคอมพิวเตอร์ธุรกิจ</div>
+      </div>
+      <div class="edu-item">
+        <div class="edu-head">
+          <div class="edu-title">มัธยมศึกษาตอนต้น</div>
+          <span class="gpa-badge">GPA 3.20</span>
+        </div>
+        <div class="edu-sub">การศึกษานอกระบบ</div>
+      </div>
+    </div>
+
+    <div class="page-nav">
+      <a class="btn" href="skills.html">← ย้อนกลับหน้าทักษะ</a>
+      <a class="btn btn-primary" href="experience.html">ไปหน้าประสบการณ์ →</a>
+    </div>
+  </main>
+
+  <footer>© 2026 อัครพงษ์ มะสะพันธ์ (ป้าย) · Akarapong Masapunt</footer>
+
+  <script>
+    document.querySelectorAll('.edu-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.edu-item').forEach((i) => i.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

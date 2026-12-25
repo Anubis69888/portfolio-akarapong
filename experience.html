@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ประสบการณ์ทำงาน — อัครพงษ์ มะสะพันธ์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07050c;
+      --surface: rgba(18, 12, 31, 0.78);
+      --border: rgba(196, 181, 253, 0.14);
+      --border-strong: rgba(168, 85, 247, 0.45);
+      --purple-deep: #4c1d95;
+      --purple: #7c3aed;
+      --purple-bright: #a855f7;
+      --lavender: #ddd6fe;
+      --text: #f8f6ff;
+      --muted: #a69bb8;
+      --radius: 22px;
+      --container: 1000px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); overflow-x: clip; line-height: 1.65;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .bg-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bg-layer::before {
+      content: ''; position: absolute; right: -18vw; top: -12vh; width: 62vw; height: 120vh;
+      background: linear-gradient(138deg, rgba(124, 58, 237, 0.19) 0%, rgba(76, 29, 149, 0.05) 48%, transparent 72%);
+      transform: skewX(-18deg);
+    }
+    .bg-layer::after {
+      content: ''; position: absolute; left: -15vw; bottom: -20vh; width: 55vw; height: 60vh;
+      background: radial-gradient(circle, rgba(147, 51, 234, 0.14) 0%, transparent 68%);
+    }
+    .grid-lines {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.024) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse at 50% 25%, #000 35%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 25%, #000 35%, transparent 82%);
+    }
+    .nav-wrap {
+      position: fixed; top: max(0.85rem, env(safe-area-inset-top)); left: 0; right: 0;
+      display: flex; justify-content: center; z-index: 60; padding: 0 0.75rem; pointer-events: none;
+    }
+    nav {
+      pointer-events: auto; display: flex; align-items: center; gap: 0.25rem; padding: 0.35rem;
+      border-radius: 999px; background: rgba(11, 7, 20, 0.8);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 12px 36px rgba(0,0,0,0.48);
+    }
+    nav a {
+      color: var(--muted); text-decoration: none; font-size: clamp(0.74rem, 2.2vw, 0.84rem);
+      font-weight: 500; padding: 0.42rem clamp(0.58rem, 2.3vw, 0.95rem);
+      border-radius: 999px; white-space: nowrap; transition: color 0.2s, background 0.2s;
+    }
+    nav a:hover, nav a.active { color: #fff; background: rgba(168, 85, 247, 0.22); }
+    nav a.nav-cta { background: linear-gradient(135deg, var(--purple), var(--purple-bright)); color: #fff; }
+    .container {
+      position: relative; z-index: 2; max-width: var(--container); width: 100%; margin: 0 auto;
+      padding: clamp(5.8rem, 11vh, 7.5rem) clamp(1rem, 4vw, 2rem) 3rem; flex: 1;
+    }
+    .kicker {
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.78rem; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--purple-bright); font-weight: 600; margin-bottom: 0.5rem;
+    }
+    h1 { font-size: clamp(1.9rem, 4.8vw, 3.1rem); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.65rem; }
+    .subtitle { color: var(--muted); font-size: 0.98rem; max-width: 620px; margin-bottom: 2rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: clamp(1.5rem, 3.5vw, 2.2rem); backdrop-filter: blur(12px); margin-bottom: 1.5rem;
+    }
+    .org-name { font-size: 1.3rem; font-weight: 700; color: #fff; }
+    .org-dept { font-size: 0.96rem; color: var(--lavender); margin-top: 0.2rem; }
+    .exp-list { list-style: none; margin-top: 1.3rem; display: grid; gap: 0.75rem; }
+    .exp-list li {
+      padding: 0.85rem 1.15rem; border-radius: 14px; background: rgba(255,255,255,0.035);
+      border-left: 3px solid var(--purple-bright); font-size: 0.96rem; color: #eae3f8;
+    }
+    .goal-banner {
+      background: linear-gradient(128deg, #270e56 0%, #4c1d95 52%, #190d30 100%);
+      border: 1px solid rgba(196, 181, 253, 0.3); border-radius: 24px;
+      padding: clamp(1.75rem, 4vw, 2.5rem); position: relative; overflow: hidden;
+      box-shadow: 0 24px 68px rgba(76, 29, 149, 0.32);
+    }
+    .goal-banner::after {
+      content: 'TerraHop'; position: absolute; right: -8px; bottom: -20px;
+      font-family: 'Space Grotesk', sans-serif; font-size: clamp(3rem, 9vw, 5.5rem);
+      font-weight: 700; color: rgba(255,255,255,0.055); pointer-events: none; line-height: 1;
+    }
+    .goal-banner h3 { font-size: 1.35rem; margin-bottom: 0.55rem; }
+    .goal-banner p { font-size: 1.02rem; color: #ede9fe; max-width: 640px; font-weight: 300; }
+    .page-nav { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 2.25rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.72rem 1.25rem;
+      border-radius: 12px; font-family: inherit; font-size: 0.9rem; font-weight: 500;
+      text-decoration: none; border: 1px solid var(--border); color: var(--lavender);
+      background: rgba(255,255,255,0.04); transition: all 0.2s;
+    }
+    .btn:hover { border-color: var(--purple-bright); background: rgba(168, 85, 247, 0.16); transform: translateY(-2px); }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), var(--purple-bright)); color: #fff; border-color: transparent; }
+    footer {
+      position: relative; z-index: 2; text-align: center;
+      padding: 2rem 1rem calc(2rem + env(safe-area-inset-bottom));
+      color: var(--muted); font-size: 0.82rem; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <div class="grid-lines"></div>
+
+  <div class="nav-wrap">
+    <nav aria-label="เมนูหลัก">
+      <a href="index.html">หน้าแรก</a>
+      <a href="skills.html">ทักษะ</a>
+      <a href="education.html">การศึกษา</a>
+      <a href="experience.html" class="active">ประสบการณ์</a>
+      <a href="index.html#contact" class="nav-cta">ติดต่อ</a>
+    </nav>
+  </div>
+
+  <main class="container">
+    <div class="kicker">Experience</div>
+    <h1>ประสบการณ์ทำงาน</h1>
+    <p class="subtitle">ประสบการณ์การปฏิบัติงานจริงที่เน้นความละเอียดรอบคอบและสนับสนุนงานภายในหน่วยงาน</p>
+
+    <div class="panel">
+      <div class="org-name">โรงเรียนนายร้อยพระจุลจอมเกล้า</div>
+      <div class="org-dept">กองคณิตศาสตร์และคอมพิวเตอร์</div>
+      <ul class="exp-list">
+        <li>ปฏิบัติงานด้านเอกสาร</li>
+        <li>ตรวจสอบความเรียบร้อยของงาน</li>
+        <li>สนับสนุนงานภายในหน่วย</li>
+        <li>การทำงานอย่างรอบคอบ</li>
+      </ul>
+    </div>
+
+    <div class="goal-banner">
+      <div class="kicker" style="color: #ddd6fe;">Career Goal</div>
+      <h3>เป้าหมายในการทำงาน</h3>
+      <p>“มุ่งมั่นที่จะศึกษาพัฒนาฝีมือและปรับตัว พร้อมเติบโตไปกับบริษัท <strong>TerraHop</strong> เพื่อสร้างผลงานที่มีคุณภาพ”</p>
+    </div>
+
+    <div class="page-nav">
+      <a class="btn" href="education.html">← ย้อนกลับหน้าการศึกษา</a>
+      <a class="btn btn-primary" href="index.html#contact">ช่องทางการติดต่อ →</a>
+    </div>
+  </main>
+
+  <footer>© 2026 อัครพงษ์ มะสะพันธ์ (ป้าย) · Akarapong Masapunt</footer>
+</body>
+</html>
