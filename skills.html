@@ -11,9 +11,9 @@
     :root {
       --bg: #07050c;
       --surface: rgba(18, 12, 31, 0.78);
-      --surface-hover: rgba(29, 19, 49, 0.88);
+      --surface-hover: rgba(29, 19, 49, 0.9);
       --border: rgba(196, 181, 253, 0.14);
-      --border-strong: rgba(168, 85, 247, 0.45);
+      --border-strong: rgba(168, 85, 247, 0.48);
       --purple-deep: #4c1d95;
       --purple: #7c3aed;
       --purple-bright: #a855f7;
@@ -27,17 +27,10 @@
     html { scroll-behavior: smooth; }
     body {
       font-family: 'Prompt', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: clip;
-      line-height: 1.65;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      background: var(--bg); color: var(--text); overflow-x: clip; line-height: 1.65;
+      min-height: 100vh; display: flex; flex-direction: column;
     }
-    .bg-layer {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
-    }
+    .bg-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
     .bg-layer::before {
       content: ''; position: absolute; right: -18vw; top: -12vh; width: 62vw; height: 120vh;
       background: linear-gradient(138deg, rgba(124, 58, 237, 0.19) 0%, rgba(76, 29, 149, 0.05) 48%, transparent 72%);
@@ -62,7 +55,7 @@
     }
     nav {
       pointer-events: auto; display: flex; align-items: center; gap: 0.25rem; padding: 0.35rem;
-      border-radius: 999px; background: rgba(11, 7, 20, 0.8);
+      border-radius: 999px; background: rgba(11, 7, 20, 0.82);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 12px 36px rgba(0,0,0,0.48);
     }
@@ -79,41 +72,47 @@
     }
     .kicker {
       font-family: 'Space Grotesk', sans-serif; font-size: 0.78rem; letter-spacing: 0.16em;
-      text-transform: uppercase; color: var(--purple-bright); font-weight: 600; margin-bottom: 0.5rem;
+      text-transform: uppercase; color: var(--purple-bright); font-weight: 600; margin-bottom: 0.45rem;
     }
-    h1 {
-      font-size: clamp(1.9rem, 4.8vw, 3.1rem); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.65rem;
+    h1 { font-size: clamp(1.9rem, 4.8vw, 3.1rem); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.55rem; }
+    h2.sec-title {
+      font-size: clamp(1.25rem, 3vw, 1.6rem); font-weight: 600; margin: 2.5rem 0 1rem;
+      display: flex; align-items: center; gap: 0.6rem;
     }
-    .subtitle {
-      color: var(--muted); font-size: 0.98rem; max-width: 600px; margin-bottom: 2.25rem;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin-top: 1.3rem; }
-    @media (max-width: 820px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
+    .subtitle { color: var(--muted); font-size: 0.98rem; max-width: 640px; margin-bottom: 2rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; }
+    @media (max-width: 920px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) { .grid-4 { grid-template-columns: 1fr; } }
+
     .panel {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: clamp(1.35rem, 3vw, 2rem); backdrop-filter: blur(12px);
+      padding: clamp(1.25rem, 2.8vw, 1.8rem); backdrop-filter: blur(12px);
       transition: border-color 0.22s, background 0.22s, transform 0.22s;
     }
     .panel:hover { border-color: var(--border-strong); background: var(--surface-hover); transform: translateY(-2px); }
-    .skill-row { margin-bottom: 1.4rem; }
+
+    /* Skill bars */
+    .skill-row { margin-bottom: 1.25rem; }
     .skill-row:last-child { margin-bottom: 0; }
-    .skill-head { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 0.45rem; }
+    .skill-head { display: flex; justify-content: space-between; font-size: 0.93rem; margin-bottom: 0.4rem; }
     .pct { font-family: 'Space Grotesk', sans-serif; color: var(--lavender); font-weight: 600; }
-    .bar-track { height: 11px; border-radius: 999px; background: rgba(255,255,255,0.07); overflow: hidden; }
+    .bar-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.07); overflow: hidden; }
     .bar-fill {
       height: 100%; width: 0; border-radius: 999px;
       background: linear-gradient(90deg, var(--purple-deep), var(--purple), var(--purple-bright));
       box-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
       transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .tools-grid { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.2rem; }
+
+    /* Interactive AI Tools */
+    .tools-grid { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.1rem; }
     .tool-chip {
-      padding: 0.52rem 0.95rem; border-radius: 12px; border: 1px solid var(--border);
+      padding: 0.48rem 0.9rem; border-radius: 12px; border: 1px solid var(--border);
       background: rgba(255,255,255,0.03); color: var(--text); font-family: inherit;
-      font-size: 0.86rem; cursor: pointer; transition: all 0.18s ease;
+      font-size: 0.85rem; cursor: pointer; transition: all 0.18s ease;
     }
     .tool-chip:hover { border-color: var(--purple-bright); }
     .tool-chip.active {
@@ -121,19 +120,54 @@
       border-color: var(--lavender); color: #fff; box-shadow: 0 8px 22px rgba(124, 58, 237, 0.35);
     }
     .tool-desc {
-      padding: 1.05rem 1.2rem; border-radius: 14px;
+      padding: 1rem 1.15rem; border-radius: 14px;
       background: rgba(124, 58, 237, 0.11); border: 1px solid var(--border);
-      font-size: 0.92rem; color: #ebe4f9; min-height: 4.5rem;
+      font-size: 0.9rem; color: #ebe4f9; min-height: 4.5rem;
     }
-    .cap-num {
-      font-family: 'Space Grotesk', sans-serif; font-size: 0.78rem; color: var(--purple-bright);
-      font-weight: 700; margin-bottom: 0.45rem;
+
+    /* Software proficiency mini cards */
+    .sw-card {
+      padding: 1.1rem 1.15rem; border-radius: 16px; background: var(--surface);
+      border: 1px solid var(--border); transition: all 0.2s;
     }
-    .cap-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.35rem; }
-    .cap-desc { font-size: 0.88rem; color: var(--muted); }
-    .page-nav {
-      display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 2.25rem; flex-wrap: wrap;
+    .sw-card:hover { border-color: var(--purple-bright); transform: translateY(-2px); }
+    .sw-name { font-weight: 600; font-size: 0.96rem; margin-bottom: 0.2rem; }
+    .sw-lvl { font-size: 0.78rem; color: var(--lavender); margin-bottom: 0.65rem; }
+
+    /* Portfolio showcase cards */
+    .proj-card {
+      padding: 0; overflow: hidden; display: flex; flex-direction: column;
     }
+    .proj-thumb {
+      height: 150px;
+      background: linear-gradient(135deg, #2e1065 0%, #5b21b6 55%, #160c28 100%);
+      display: flex; align-items: center; justify-content: center; font-size: 2.4rem;
+      border-bottom: 1px solid var(--border); position: relative;
+    }
+    .proj-tag {
+      position: absolute; left: 0.85rem; top: 0.85rem;
+      font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 999px;
+      background: rgba(7, 5, 12, 0.68); color: var(--lavender); border: 1px solid var(--border);
+    }
+    .proj-body { padding: 1.15rem 1.25rem; }
+    .proj-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.3rem; }
+    .proj-desc { font-size: 0.85rem; color: var(--muted); }
+
+    /* Soft skills pills */
+    .soft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.8rem; }
+    .soft-item {
+      padding: 0.95rem 1.05rem; border-radius: 15px; background: var(--surface);
+      border: 1px solid var(--border); font-size: 0.9rem; display: flex; align-items: center; gap: 0.65rem;
+      transition: all 0.2s;
+    }
+    .soft-item:hover { border-color: var(--purple-bright); background: rgba(124, 58, 237, 0.14); }
+    .soft-icon { font-size: 1.2rem; }
+
+    .note-box {
+      margin-top: 0.75rem; font-size: 0.8rem; color: var(--muted);
+    }
+
+    .page-nav { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 2.5rem; flex-wrap: wrap; }
     .btn {
       display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.72rem 1.25rem;
       border-radius: 12px; font-family: inherit; font-size: 0.9rem; font-weight: 500;
@@ -141,10 +175,7 @@
       background: rgba(255,255,255,0.04); transition: all 0.2s;
     }
     .btn:hover { border-color: var(--purple-bright); background: rgba(168, 85, 247, 0.16); transform: translateY(-2px); }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--purple), var(--purple-bright));
-      color: #fff; border-color: transparent;
-    }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), var(--purple-bright)); color: #fff; border-color: transparent; }
     footer {
       position: relative; z-index: 2; text-align: center;
       padding: 2rem 1rem calc(2rem + env(safe-area-inset-bottom));
@@ -169,8 +200,9 @@
   <main class="container">
     <div class="kicker">Skills &amp; Toolkit</div>
     <h1>ทักษะและความสามารถ</h1>
-    <p class="subtitle">รวมทักษะการทำงาน การสื่อสาร และเครื่องมือดิจิทัลที่ใช้สร้างสรรค์ผลงานจริง</p>
+    <p class="subtitle">รวมทักษะหลัก เครื่องมือ AI โปรแกรมสำนักงาน ตัวอย่างผลงาน และ Soft Skills ที่พร้อมนำมาใช้ทำงานจริง</p>
 
+    <!-- Core Bars + Interactive AI Tools -->
     <div class="grid-2">
       <div class="panel">
         <div class="skill-row">
@@ -188,35 +220,81 @@
       </div>
 
       <div class="panel">
+        <div style="font-weight: 600; margin-bottom: 0.75rem; font-size: 0.96rem;">เครื่องมือ AI ที่ใช้งาน (แตะเพื่อดูรายละเอียด)</div>
         <div class="tools-grid">
-          <button class="tool-chip active" data-desc="ใช้ AI ออกแบบสื่อดิจิทัล ภาพกราฟิก และคลิปวิดีโอเพื่อสร้างสรรค์งานที่ทันสมัยและดึงดูดสายตา">✨ Generative AI</button>
-          <button class="tool-chip" data-desc="จัดทำเอกสารราชการ รายงาน และหนังสือสำคัญได้อย่างเป็นระเบียบและรอบคอบ">Microsoft Word</button>
-          <button class="tool-chip" data-desc="ออกแบบสไลด์นำเสนอให้เข้าใจง่าย จัดวางโครงสร้างชัดเจนและน่าสนใจ">PowerPoint</button>
-          <button class="tool-chip" data-desc="จัดการข้อมูล ตาราง และคำนวณเบื้องต้นเพื่อสนับสนุนงานภายในหน่วยงาน">Microsoft Excel</button>
-          <button class="tool-chip" data-desc="ออกแบบสื่อภาพ โปสเตอร์ การ์ดแนะนำตัว และเรซูเม่สไตล์โมเดิร์น">Canva</button>
+          <button class="tool-chip active" data-desc="ใช้ ChatGPT ช่วยระดมไอเดีย ร่างข้อความ เรียบเรียงเอกสาร และสรุปเนื้อหาให้กระชับเข้าใจง่าย">ChatGPT</button>
+          <button class="tool-chip" data-desc="ใช้ Gemini ช่วยวิเคราะห์ข้อมูล วางโครงสร้างงาน และสร้างสื่อประกอบการนำเสนอ">Gemini</button>
+          <button class="tool-chip" data-desc="ใช้เครื่องมือ AI Image / Midjourney เพื่อสร้างภาพประกอบสไตล์เฉพาะตัวสำหรับงานสื่อดิจิทัล">AI Image</button>
+          <button class="tool-chip" data-desc="ใช้ CapCut ตัดต่อคลิปสั้น ใส่ซับไตเติล และปรับจังหวะภาพให้เหมาะกับโซเชียลมีเดีย">CapCut</button>
+          <button class="tool-chip" data-desc="ใช้ Suno ทดลองสร้างดนตรีและเสียงประกอบฉากหลังสำหรับคลิปวิดีโอและพรีเซนเทชัน">Suno</button>
         </div>
         <div class="tool-desc" id="toolDesc">
-          ใช้ AI ออกแบบสื่อดิจิทัล ภาพกราฟิก และคลิปวิดีโอเพื่อสร้างสรรค์งานที่ทันสมัยและดึงดูดสายตา
+          ใช้ ChatGPT ช่วยระดมไอเดีย ร่างข้อความ เรียบเรียงเอกสาร และสรุปเนื้อหาให้กระชับเข้าใจง่าย
         </div>
       </div>
     </div>
 
+    <!-- Individual Software Proficiency -->
+    <h2 class="sec-title">💻 ระดับความถนัดของโปรแกรม</h2>
+    <div class="grid-4">
+      <div class="sw-card">
+        <div class="sw-name">Microsoft Word</div>
+        <div class="sw-lvl">ดีมาก · งานเอกสาร</div>
+        <div class="bar-track"><div class="bar-fill" data-pct="88%"></div></div>
+      </div>
+      <div class="sw-card">
+        <div class="sw-name">PowerPoint</div>
+        <div class="sw-lvl">ดีมาก · งานนำเสนอ</div>
+        <div class="bar-track"><div class="bar-fill" data-pct="85%"></div></div>
+      </div>
+      <div class="sw-card">
+        <div class="sw-name">Microsoft Excel</div>
+        <div class="sw-lvl">ดี · ตารางและข้อมูล</div>
+        <div class="bar-track"><div class="bar-fill" data-pct="72%"></div></div>
+      </div>
+      <div class="sw-card">
+        <div class="sw-name">Canva</div>
+        <div class="sw-lvl">ดีมาก · ออกแบบสื่อ</div>
+        <div class="bar-track"><div class="bar-fill" data-pct="90%"></div></div>
+      </div>
+    </div>
+    <p class="note-box">* ระดับเปอร์เซ็นต์ของแต่ละโปรแกรมเป็นค่าประมาณเบื้องต้น สามารถแจ้งแก้ให้ตรงจริงได้ตลอดครับ</p>
+
+    <!-- Sample Projects / Showcase -->
+    <h2 class="sec-title">🎨 ตัวอย่างผลงาน &amp; โปรเจกต์</h2>
     <div class="grid-3">
-      <div class="panel">
-        <div class="cap-num">01 / CREATIVE AI</div>
-        <div class="cap-title">ออกแบบสื่อดิจิทัล &amp; วิดีโอ</div>
-        <p class="cap-desc">ประยุกต์ใช้เครื่องมือ Generative AI และ Canva เพื่อสร้างงานภาพและคลิปที่ทันสมัย น่าจดจำ</p>
+      <div class="panel proj-card">
+        <div class="proj-thumb"><span class="proj-tag">AI + Canva</span>🪪</div>
+        <div class="proj-body">
+          <div class="proj-title">การ์ดแนะนำตัว 2 ด้าน (3D)</div>
+          <div class="proj-desc">ออกแบบการ์ดโทนม่วง–ขาว พร้อม QR Code ติดต่อ และนำมาทำเป็นเว็บการ์ด 3D ที่หมุนและเหวี่ยงได้จริง</div>
+        </div>
       </div>
-      <div class="panel">
-        <div class="cap-num">02 / PRECISION</div>
-        <div class="cap-title">รอบคอบและใส่ใจรายละเอียด</div>
-        <p class="cap-desc">ดูแลงานเอกสารและตรวจสอบความเรียบร้อยได้อย่างเป็นระบบและแม่นยำ</p>
+      <div class="panel proj-card">
+        <div class="proj-thumb" style="background: linear-gradient(135deg, #3b0764, #7e22ce, #120822);"><span class="proj-tag">Digital Media</span>🎬</div>
+        <div class="proj-body">
+          <div class="proj-title">ออกแบบสื่อภาพและคลิปวิดีโอ</div>
+          <div class="proj-desc">สร้างภาพประกอบและคลิปสั้นด้วย AI ตัดต่อพร้อมข้อความและดนตรีประกอบที่เข้ากับธีมงาน</div>
+        </div>
       </div>
-      <div class="panel">
-        <div class="cap-num">03 / TEAMWORK</div>
-        <div class="cap-title">สื่อสารและทำงานเป็นทีม</div>
-        <p class="cap-desc">ประสานงานและสนับสนุนงานภายในหน่วยงานได้อย่างราบรื่น</p>
+      <div class="panel proj-card">
+        <div class="proj-thumb" style="background: linear-gradient(135deg, #1e1b4b, #6d28d9, #0f0a19);"><span class="proj-tag">Document</span>📄</div>
+        <div class="proj-body">
+          <div class="proj-title">เอกสารและงานนำเสนอมืออาชีพ</div>
+          <div class="proj-desc">จัดทำเรซูเม่ รายงาน และสไลด์นำเสนอด้วย Word, PowerPoint และ Canva อย่างเป็นระเบียบ</div>
+        </div>
       </div>
+    </div>
+
+    <!-- Soft Skills -->
+    <h2 class="sec-title">🤝 Soft Skills</h2>
+    <div class="soft-grid">
+      <div class="soft-item"><span class="soft-icon">💬</span><span>การสื่อสารชัดเจน</span></div>
+      <div class="soft-item"><span class="soft-icon">🧩</span><span>การแก้ปัญหาเฉพาะหน้า</span></div>
+      <div class="soft-item"><span class="soft-icon">⏰</span><span>ตรงต่อเวลาและมีวินัย</span></div>
+      <div class="soft-item"><span class="soft-icon">🤝</span><span>ทำงานร่วมกับทีมได้ดี</span></div>
+      <div class="soft-item"><span class="soft-icon">🔍</span><span>ละเอียดรอบคอบ</span></div>
+      <div class="soft-item"><span class="soft-icon">🚀</span><span>เรียนรู้ไวและปรับตัวเก่ง</span></div>
     </div>
 
     <div class="page-nav">
