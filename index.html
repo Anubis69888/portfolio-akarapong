@@ -291,7 +291,8 @@
     }
     .card-zone {
       position: relative;
-      height: clamp(390px, 56vw, 500px);
+      height: clamp(445px, 92vw, 500px);
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -865,21 +866,21 @@
       <div class="card-zone" id="cardZone">
         <svg id="strapSvg" aria-hidden="true">
           <defs>
-            <linearGradient id="purpleStrap" x1="0%" y1="0%" x2="0%" y2="100%">
+            <linearGradient id="purpleStrap" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120">
               <stop offset="0%" stop-color="#07050c" stop-opacity="0" />
-              <stop offset="32%" stop-color="#4c1d95" stop-opacity="0.55" />
+              <stop offset="28%" stop-color="#4c1d95" stop-opacity="0.65" />
               <stop offset="65%" stop-color="#7c3aed" stop-opacity="0.95" />
               <stop offset="100%" stop-color="#9333ea" stop-opacity="1" />
             </linearGradient>
-            <linearGradient id="strapShadowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <linearGradient id="strapShadowGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120">
               <stop offset="0%" stop-color="#000" stop-opacity="0" />
-              <stop offset="45%" stop-color="#000" stop-opacity="0.35" />
+              <stop offset="40%" stop-color="#000" stop-opacity="0.35" />
               <stop offset="100%" stop-color="#000" stop-opacity="0.55" />
             </linearGradient>
-            <linearGradient id="stitchGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <linearGradient id="stitchGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120">
               <stop offset="0%" stop-color="#ddd6fe" stop-opacity="0" />
-              <stop offset="40%" stop-color="#ddd6fe" stop-opacity="0.15" />
-              <stop offset="100%" stop-color="#ddd6fe" stop-opacity="0.36" />
+              <stop offset="35%" stop-color="#ddd6fe" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#ddd6fe" stop-opacity="0.38" />
             </linearGradient>
           </defs>
           <path id="strapShadow" stroke="url(#strapShadowGrad)" stroke-width="24" stroke-linecap="round" fill="none" />
