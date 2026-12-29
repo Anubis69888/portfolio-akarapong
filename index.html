@@ -7,6 +7,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      var KEY = 'akarapong_intro_seen_at';
+      var COOLDOWN = 3600000; // 1 hour
+      var params = new URLSearchParams(window.location.search);
+      var force = params.get('intro') === '1';
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) return;
+      var lastSeen = 0;
+      try { lastSeen = Number(window.localStorage.getItem(KEY) || 0); } catch (e) {}
+      if (force || !lastSeen || (Date.now() - lastSeen) >= COOLDOWN) {
+        document.documentElement.classList.add('intro-active');
+      }
+    })();
+  </script>
   <style>
     :root {
       --bg: #07050c;
@@ -817,12 +832,277 @@
       cursor: pointer;
     }
 
+    /* ===== 60FPS CINEMATIC OPENING INTRO ===== */
+    html.intro-active body {
+      overflow: hidden;
+    }
+
+    #introOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #030109;
+      overflow: hidden;
+      contain: layout style paint;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: opacity;
+    }
+
+    html.intro-active #introOverlay {
+      display: block;
+    }
+
+    #introCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .intro-stage {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-logo-anchor {
+      position: relative;
+      width: clamp(180px, 38vmin, 345px);
+      aspect-ratio: 240 / 210;
+      transform: translate3d(0, -6vh, 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity;
+    }
+
+    .intro-aura {
+      position: absolute;
+      inset: -65%;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 50% 54%,
+        rgba(176, 82, 255, 0.42) 0%,
+        rgba(126, 34, 232, 0.24) 30%,
+        rgba(76, 18, 152, 0.10) 56%,
+        transparent 74%
+      );
+      opacity: 0;
+      transform: scale(0.72);
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    #introLogoSvg {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      opacity: 0;
+      transform: translate3d(0, 26px, 0) scale(0.86);
+      will-change: transform, opacity;
+    }
+
+    #introRightFacet {
+      transform-origin: 142px 57px;
+      will-change: transform, opacity;
+    }
+
+    #introSheenGroup {
+      will-change: transform, opacity;
+    }
+
+    #introSkipBtn {
+      position: fixed;
+      right: max(1.1rem, env(safe-area-inset-right));
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      z-index: 10000;
+      padding: 0.34rem 0.74rem;
+      border-radius: 999px;
+      border: 1px solid rgba(216, 180, 254, 0.18);
+      background: rgba(8, 3, 18, 0.36);
+      color: rgba(233, 213, 255, 0.45);
+      font-family: 'Space Grotesk', 'Prompt', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.25s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    #introSkipBtn:hover,
+    #introSkipBtn:focus-visible {
+      color: #fff;
+      border-color: rgba(192, 132, 252, 0.65);
+      background: rgba(124, 58, 237, 0.32);
+      outline: none;
+    }
+
+    /* Smooth Hero settle when intro hands off */
+    html.intro-active .hero > div:first-child,
+    html.intro-active .nav-wrap {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+
+    html.intro-reveal .hero > div:first-child {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 0.62s cubic-bezier(0.16, 1, 0.3, 1), transform 0.62s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html.intro-reveal .nav-wrap {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      #introOverlay { display: none !important; }
+      html.intro-active .hero > div:first-child,
+      html.intro-active .nav-wrap { opacity: 1; transform: none; }
       * { animation: none !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
 <body>
+  <!-- 60fps Cinematic Opening Animation -->
+  <div id="introOverlay" role="presentation" aria-hidden="true">
+    <canvas id="introCanvas"></canvas>
+    <div class="intro-stage">
+      <div class="intro-logo-anchor" id="introLogoAnchor">
+        <div class="intro-aura" id="introAura"></div>
+        <svg id="introLogoSvg" viewBox="0 0 240 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <!-- Rich static GPU neon purple bloom around the A -->
+            <filter id="aOuterBloom" x="-55%" y="-55%" width="210%" height="210%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="b1" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="b2" />
+              <feMerge>
+                <feMergeNode in="b1" />
+                <feMergeNode in="b2" />
+              </feMerge>
+            </filter>
+
+            <!-- Soft internal frosted crystal blur for organic glowing facets -->
+            <filter id="aSoftFacet" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3.5" />
+            </filter>
+
+            <!-- Left foreground facet: luminous pale-lavender apex sweeping down to electric purple -->
+            <linearGradient id="aLeftGrad" x1="126" y1="16" x2="48" y2="184" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fbf3ff" />
+              <stop offset="20%" stop-color="#e8c8ff" />
+              <stop offset="48%" stop-color="#c47eff" />
+              <stop offset="76%" stop-color="#9e45ff" />
+              <stop offset="100%" stop-color="#9038f5" />
+            </linearGradient>
+
+            <!-- Right tucked facet: deep electric indigo crease opening into glowing vivid lilac -->
+            <linearGradient id="aRightGrad" x1="132" y1="62" x2="198" y2="184" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#370878" />
+              <stop offset="26%" stop-color="#5d16c4" />
+              <stop offset="56%" stop-color="#8730f5" />
+              <stop offset="84%" stop-color="#b260ff" />
+              <stop offset="100%" stop-color="#ca85ff" />
+            </linearGradient>
+
+            <!-- Upward horizon bounce light on bottom feet -->
+            <linearGradient id="aBottomBounce" x1="120" y1="184" x2="120" y2="132" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e9d5ff" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
+            </linearGradient>
+
+            <!-- Subtle luminous rim edge -->
+            <linearGradient id="aEdgeHighlight" x1="120" y1="16" x2="120" y2="186" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78" />
+              <stop offset="42%" stop-color="#e9d5ff" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#c084fc" stop-opacity="0.22" />
+            </linearGradient>
+
+            <!-- Specular crystal sheen sweep -->
+            <linearGradient id="aSheenGrad" x1="0" y1="0" x2="1" y2="0.35">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+              <stop offset="42%" stop-color="#f3e8ff" stop-opacity="0.42" />
+              <stop offset="52%" stop-color="#ffffff" stop-opacity="0.68" />
+              <stop offset="64%" stop-color="#d8b4fe" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+
+            <!-- Exact Left Facet path (bold rounded apex & feet, clean diagonal overlap seam) -->
+            <path id="aLeftShape" d="M 35 182 Q 26 182 31 173 L 113 24 Q 120 13 127 24 L 145 57 L 80 177 Q 77 182 70 182 Z" />
+
+            <!-- Exact Right Facet path (tucked seamlessly under left seam) -->
+            <path id="aRightShape" d="M 118 96 L 144 56 L 209 173 Q 214 182 205 182 L 170 182 Q 163 182 160 177 L 118 98 Z" />
+
+            <clipPath id="clipLeftArm"><use href="#aLeftShape" /></clipPath>
+            <clipPath id="clipRightArm"><use href="#aRightShape" /></clipPath>
+            <clipPath id="clipFullA">
+              <use href="#aLeftShape" />
+              <use href="#aRightShape" />
+            </clipPath>
+          </defs>
+
+          <!-- Static bloom silhouette under logo -->
+          <g filter="url(#aOuterBloom)" opacity="0.78">
+            <use href="#aRightShape" fill="#8b2cf5" />
+            <use href="#aLeftShape" fill="#c06bff" />
+          </g>
+
+          <!-- RIGHT ARM (Background Folded Crystal Facet) -->
+          <g id="introRightFacet">
+            <use href="#aRightShape" fill="url(#aRightGrad)" />
+            <!-- Soft stepped luminous crystal bands inside right arm -->
+            <g clip-path="url(#clipRightArm)" filter="url(#aSoftFacet)">
+              <polygon points="116,96 146,52 168,94 134,128" fill="#29045c" opacity="0.46" />
+              <polygon points="134,128 168,94 190,138 152,164" fill="#8b2cf5" opacity="0.22" />
+              <polygon points="152,164 190,138 214,184 160,184" fill="#d8b4fe" opacity="0.20" />
+            </g>
+            <g clip-path="url(#clipRightArm)">
+              <rect x="115" y="130" width="102" height="56" fill="url(#aBottomBounce)" />
+            </g>
+            <use href="#aRightShape" stroke="rgba(216,180,254,0.22)" stroke-width="1" />
+          </g>
+
+          <!-- LEFT ARM (Foreground Overlapping Bright Crystal Facet) -->
+          <g id="introLeftFacet">
+            <use href="#aLeftShape" fill="url(#aLeftGrad)" />
+            <!-- Soft frosted quartz luster patches inside left arm -->
+            <g clip-path="url(#clipLeftArm)" filter="url(#aSoftFacet)">
+              <polygon points="118,12 148,57 104,88 86,52" fill="#ffffff" opacity="0.24" />
+              <polygon points="84,56 112,84 126,102 74,126 58,98" fill="#f3e8ff" opacity="0.14" />
+              <polygon points="74,124 114,118 82,184 42,184" fill="#7c22d4" opacity="0.18" />
+              <polygon points="30,184 72,114 92,138 66,184" fill="#e9d5ff" opacity="0.12" />
+            </g>
+            <g clip-path="url(#clipLeftArm)">
+              <rect x="24" y="132" width="66" height="54" fill="url(#aBottomBounce)" />
+            </g>
+            <!-- Soft inner ridge highlight -->
+            <use href="#aLeftShape" stroke="url(#aEdgeHighlight)" stroke-width="1.2" />
+          </g>
+
+          <!-- Animated specular crystal sheen sweeping across the full A -->
+          <g clip-path="url(#clipFullA)">
+            <g id="introSheenGroup" opacity="0">
+              <rect x="-110" y="-20" width="90" height="250" transform="skewX(-24)" fill="url(#aSheenGrad)" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <button id="introSkipBtn" type="button" aria-label="ข้ามแอนิเมชันเปิดเว็บ">Skip</button>
+  </div>
+
   <div class="bg-layer"></div>
   <div class="grid-lines"></div>
   <div id="spotlight"></div>
@@ -1172,6 +1452,19 @@
       glareBack.style.background = g;
     });
 
+    let lanyardStarted = false;
+    function renderLanyardOnce() {
+      const angle = Math.max(-22, Math.min(22, (anchorX - x) * 0.085 - vx * 0.55));
+      stage.style.transform = `translate3d(${x - cardW / 2}px, ${y}px, 0) rotate(${angle}deg)`;
+      card3d.style.transform = `rotateY(${currentFlip + tiltY}deg) rotateX(${tiltX}deg)`;
+      const cx = (anchorX + x) / 2 + (x - anchorX) * 0.14;
+      const cy = (y + 60) * 0.48;
+      const d = `M ${anchorX} 0 Q ${cx} ${cy}, ${x} ${y + 52}`;
+      strapPath.setAttribute('d', d);
+      strapShadow.setAttribute('d', d);
+      strapStitch.setAttribute('d', d);
+    }
+
     function tick() {
       if (!dragging) {
         const k = 0.036, damp = 0.91;
@@ -1180,20 +1473,593 @@
         x += vx; y += vy;
       }
       currentFlip += (targetFlip - currentFlip) * 0.12;
-      const angle = Math.max(-22, Math.min(22, (anchorX - x) * 0.085 - vx * 0.55));
-      stage.style.transform = `translate3d(${x - cardW / 2}px, ${y}px, 0) rotate(${angle}deg)`;
-      card3d.style.transform = `rotateY(${currentFlip + tiltY}deg) rotateX(${tiltX}deg)`;
-
-      // SVG coordinate offset matches strapSvg top: -60px
-      const cx = (anchorX + x) / 2 + (x - anchorX) * 0.14;
-      const cy = (y + 60) * 0.48;
-      const d = `M ${anchorX} 0 Q ${cx} ${cy}, ${x} ${y + 52}`;
-      strapPath.setAttribute('d', d);
-      strapShadow.setAttribute('d', d);
-      strapStitch.setAttribute('d', d);
+      renderLanyardOnce();
       requestAnimationFrame(tick);
     }
-    tick();
+
+    function startLanyard(initialVx) {
+      if (lanyardStarted) return;
+      lanyardStarted = true;
+      recalc();
+      if (typeof initialVx === 'number') vx = initialVx;
+      tick();
+    }
+
+    renderLanyardOnce();
+
+    // ===== 60FPS CINEMATIC OPENING ANIMATION =====
+    (function initCinematicIntro() {
+      const root = document.documentElement;
+      const overlay = document.getElementById('introOverlay');
+      if (!root.classList.contains('intro-active') || !overlay) {
+        if (overlay) overlay.remove();
+        startLanyard(14);
+        return;
+      }
+
+      const KEY = 'akarapong_intro_seen_at';
+      try { window.localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+
+      const canvas = document.getElementById('introCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const logoAnchor = document.getElementById('introLogoAnchor');
+      const logoSvg = document.getElementById('introLogoSvg');
+      const rightFacet = document.getElementById('introRightFacet');
+      const auraEl = document.getElementById('introAura');
+      const sheenGroup = document.getElementById('introSheenGroup');
+      const skipBtn = document.getElementById('introSkipBtn');
+
+      // Pre-bake offscreen glow sprites (zero shadowBlur per frame -> locked 60fps)
+      function makeGlowSprite(size, stops) {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const g = c.getContext('2d');
+        const r = size * 0.5;
+        const grad = g.createRadialGradient(r, r, 0, r, r, r);
+        stops.forEach(([pos, col]) => grad.addColorStop(pos, col));
+        g.fillStyle = grad;
+        g.fillRect(0, 0, size, size);
+        return c;
+      }
+
+      const starSprite = makeGlowSprite(32, [
+        [0, 'rgba(255,255,255,1)'],
+        [0.18, 'rgba(243,232,255,0.92)'],
+        [0.45, 'rgba(168,85,247,0.34)'],
+        [1, 'rgba(124,58,237,0)']
+      ]);
+      const bokehSprite = makeGlowSprite(48, [
+        [0, 'rgba(255,245,255,0.98)'],
+        [0.22, 'rgba(216,180,254,0.68)'],
+        [0.52, 'rgba(147,51,234,0.22)'],
+        [1, 'rgba(88,28,135,0)']
+      ]);
+      const dotSprite = makeGlowSprite(16, [
+        [0, 'rgba(216,180,254,0.95)'],
+        [0.45, 'rgba(147,51,234,0.45)'],
+        [1, 'rgba(109,40,217,0)']
+      ]);
+
+      // Deterministic PRNG for balanced cosmic starfield matching reference composition
+      let seed = 42197;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+
+      // Hero bokeh stars placed in reference negative space + ambient stardust
+      const heroStars = [
+        { x: 0.608, y: 0.165, r: 9.5, phase: 0.4, hero: true },
+        { x: 0.775, y: 0.445, r: 8.5, phase: 1.7, hero: true },
+        { x: 0.245, y: 0.442, r: 6.5, phase: 2.8, hero: true },
+        { x: 0.278, y: 0.528, r: 5.2, phase: 0.9, hero: true },
+        { x: 0.728, y: 0.215, r: 5.0, phase: 3.9, hero: true },
+        { x: 0.365, y: 0.185, r: 4.5, phase: 4.6, hero: true }
+      ];
+      const stars = heroStars.slice();
+      for (let i = 0; i < 68; i++) {
+        stars.push({
+          x: 0.04 + rand() * 0.92,
+          y: 0.04 + rand() * 0.90,
+          r: 1.4 + rand() * 3.4,
+          phase: rand() * Math.PI * 2,
+          speed: 0.004 + rand() * 0.009,
+          alpha: 0.28 + rand() * 0.65,
+          hero: false
+        });
+      }
+
+      // Halftone dot-matrix clusters nestled inside upper-left and lower-right silk ribbons
+      const dotClusters = [];
+      // Upper-left halftone curve (tucked inside upper-left silk veil)
+      for (let row = 0; row < 12; row++) {
+        for (let col = 0; col < 10; col++) {
+          const u = col / 9;
+          const v = row / 11;
+          const nx = 0.045 + u * 0.145 - v * 0.032 + Math.sin(v * 2.6) * 0.014;
+          const ny = 0.01 + v * 0.235 + u * 0.035;
+          const dist = Math.hypot((u - 0.5) * 1.18, (v - 0.45) * 1.15);
+          const falloff = Math.max(0, 1 - dist * 1.15);
+          if (falloff > 0.06) {
+            dotClusters.push({
+              side: -1,
+              nx, ny,
+              r: 1.5 + falloff * 2.2,
+              baseAlpha: falloff * 0.54,
+              phase: u * 4.5 + v * 3.2
+            });
+          }
+        }
+      }
+      // Lower-right halftone curve (tucked inside lower-right silk fold)
+      for (let row = 0; row < 12; row++) {
+        for (let col = 0; col < 12; col++) {
+          const u = col / 11;
+          const v = row / 11;
+          const nx = 0.74 + u * 0.215 - v * 0.05;
+          const ny = 0.72 + v * 0.255 - Math.sin(u * 2.4) * 0.024;
+          const dist = Math.hypot((u - 0.48) * 1.12, (v - 0.52) * 1.12);
+          const falloff = Math.max(0, 1 - dist * 1.12);
+          if (falloff > 0.06) {
+            dotClusters.push({
+              side: 1,
+              nx, ny,
+              r: 1.6 + falloff * 2.5,
+              baseAlpha: falloff * 0.58,
+              phase: u * 4.2 + v * 3.8 + 1.5
+            });
+          }
+        }
+      }
+
+      // 9 Layered Electric-Violet Silk Ribbons (seamless viewport sweeps, zero blunt cuts)
+      const ribbons = [
+        // 1. Upper-left sweeping translucent veil
+        {
+          side: -1, speed: 1.0, amp: 0.011, phase: 0.3,
+          top: [[0.25, -0.08], [0.22, 0.16], [0.13, 0.42], [-0.05, 0.68]],
+          bot: [[0.03, -0.10], [0.02, 0.14], [-0.05, 0.38], [-0.16, 0.58]],
+          fill: ['rgba(128, 28, 245, 0.40)', 'rgba(84, 18, 178, 0.18)', 'rgba(32, 6, 86, 0.02)'],
+          rim: 'rgba(182, 102, 255, 0.44)', rimW: 1.2, glowRim: true, glowAlpha: 0.22
+        },
+        // 2. Mid-left diagonal crossing translucent veil
+        {
+          side: -1, speed: 0.85, amp: 0.013, phase: 1.6,
+          top: [[-0.08, 0.18], [0.06, 0.38], [0.15, 0.68], [0.28, 1.12]],
+          bot: [[-0.18, 0.36], [-0.04, 0.56], [0.03, 0.84], [0.08, 1.14]],
+          fill: ['rgba(116, 24, 232, 0.32)', 'rgba(68, 14, 152, 0.14)', 'rgba(26, 5, 68, 0.01)'],
+          rim: 'rgba(164, 78, 255, 0.30)', rimW: 1.0, glowRim: false, glowAlpha: 0.12
+        },
+        // 3. LEFT HERO LUMINOUS SILK RIBBON (signature lower-left S-wave)
+        {
+          side: -1, speed: 1.15, amp: 0.014, phase: 0.8,
+          top: [[-0.08, 0.48], [0.12, 0.62], [0.28, 0.82], [0.54, 1.08]],
+          bot: [[-0.10, 0.60], [0.09, 0.72], [0.24, 0.89], [0.43, 1.10]],
+          fill: ['rgba(176, 82, 255, 0.72)', 'rgba(134, 34, 248, 0.48)', 'rgba(72, 16, 168, 0.12)'],
+          rim: 'rgba(218, 168, 255, 0.74)', rimW: 1.6, glowRim: true, glowAlpha: 0.36
+        },
+        // 4. Left lower trailing silk fold
+        {
+          side: -1, speed: 0.92, amp: 0.012, phase: 2.4,
+          top: [[-0.08, 0.64], [0.10, 0.77], [0.25, 0.92], [0.48, 1.12]],
+          bot: [[-0.12, 0.84], [0.04, 0.94], [0.16, 1.04], [0.30, 1.16]],
+          fill: ['rgba(116, 26, 232, 0.36)', 'rgba(66, 14, 152, 0.16)', 'rgba(24, 4, 62, 0.02)'],
+          rim: 'rgba(164, 78, 255, 0.32)', rimW: 1.0, glowRim: false, glowAlpha: 0.14
+        },
+        // 5. Upper-right sweeping translucent veil
+        {
+          side: 1, speed: 0.98, amp: 0.011, phase: 1.1,
+          top: [[0.76, -0.08], [0.80, 0.14], [0.88, 0.30], [1.08, 0.45]],
+          bot: [[0.96, -0.10], [0.98, 0.10], [1.04, 0.22], [1.16, 0.34]],
+          fill: ['rgba(122, 26, 240, 0.34)', 'rgba(70, 14, 158, 0.15)', 'rgba(26, 5, 68, 0.02)'],
+          rim: 'rgba(176, 94, 255, 0.38)', rimW: 1.1, glowRim: true, glowAlpha: 0.18
+        },
+        // 6. Upper-right steep tapered light crease (smoothly tapers into darkness)
+        {
+          side: 1, speed: 1.08, amp: 0.009, phase: 2.9,
+          top: [[0.98, -0.08], [0.94, 0.12], [0.90, 0.26], [0.86, 0.42]],
+          bot: [[1.08, -0.06], [1.02, 0.15], [0.95, 0.30], [0.86, 0.42]],
+          fill: ['rgba(148, 44, 255, 0.40)', 'rgba(92, 20, 198, 0.16)', 'rgba(40, 8, 108, 0)'],
+          rim: 'rgba(196, 128, 255, 0.46)', rimW: 1.15, glowRim: false, glowAlpha: 0.16
+        },
+        // 7. Right mid-upper arched silk crest (sweeps smoothly all the way below bottom edge)
+        {
+          side: 1, speed: 0.88, amp: 0.013, phase: 0.5,
+          top: [[0.48, 1.12], [0.68, 0.54], [0.84, 0.36], [1.08, 0.43]],
+          bot: [[0.64, 1.14], [0.78, 0.68], [0.92, 0.52], [1.10, 0.58]],
+          fill: ['rgba(128, 32, 245, 0.34)', 'rgba(84, 18, 184, 0.18)', 'rgba(32, 6, 86, 0.03)'],
+          rim: 'rgba(186, 112, 255, 0.48)', rimW: 1.3, glowRim: true, glowAlpha: 0.22
+        },
+        // 8. RIGHT HERO LUMINOUS SILK RIBBON (signature lower-right wave)
+        {
+          side: 1, speed: 1.2, amp: 0.014, phase: 1.9,
+          top: [[0.48, 1.10], [0.67, 0.82], [0.84, 0.57], [1.08, 0.50]],
+          bot: [[0.60, 1.12], [0.77, 0.88], [0.91, 0.65], [1.10, 0.59]],
+          fill: ['rgba(176, 82, 255, 0.70)', 'rgba(134, 34, 248, 0.48)', 'rgba(72, 16, 168, 0.14)'],
+          rim: 'rgba(218, 168, 255, 0.72)', rimW: 1.6, glowRim: true, glowAlpha: 0.36
+        },
+        // 9. Right lower sweeping under-fold (frames lower-right halftone dots)
+        {
+          side: 1, speed: 0.86, amp: 0.012, phase: 3.1,
+          top: [[0.62, 1.12], [0.78, 0.90], [0.92, 0.70], [1.10, 0.62]],
+          bot: [[0.80, 1.16], [0.92, 0.99], [1.03, 0.84], [1.14, 0.76]],
+          fill: ['rgba(124, 28, 240, 0.42)', 'rgba(72, 14, 164, 0.18)', 'rgba(24, 4, 64, 0.02)'],
+          rim: 'rgba(168, 84, 255, 0.38)', rimW: 1.15, glowRim: false, glowAlpha: 0.16
+        }
+      ];
+
+      let W = 1, H = 1, dpr = 1, horizonY = 0;
+
+      function resizeCanvas() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const rect = logoAnchor.getBoundingClientRect();
+        horizonY = rect.height > 0 ? (rect.bottom + rect.height * 0.15) : (H * 0.69);
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+
+      // Easing utilities (smooth, zero linear movement)
+      const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+      const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const easeInCubic = (t) => t * t * t;
+
+      function drawRibbon(r, time, entryP, exitP, alphaMult) {
+        if (alphaMult <= 0.005) return;
+        const driftX = r.side * ((1 - entryP) * W * 0.16 + exitP * W * 0.24);
+        const driftY = (1 - entryP) * H * 0.04 + exitP * H * 0.06;
+
+        const mapPt = (pt, idx) => {
+          const wave = Math.sin(time * r.speed + r.phase + idx * 1.15) * r.amp;
+          const waveX = Math.cos(time * r.speed * 0.8 + r.phase + idx * 0.9) * r.amp * 0.6;
+          return [
+            (pt[0] + waveX) * W + driftX,
+            (pt[1] + wave) * H + driftY
+          ];
+        };
+
+        const t0 = mapPt(r.top[0], 0), t1 = mapPt(r.top[1], 1), t2 = mapPt(r.top[2], 2), t3 = mapPt(r.top[3], 3);
+        const b0 = mapPt(r.bot[0], 0), b1 = mapPt(r.bot[1], 1), b2 = mapPt(r.bot[2], 2), b3 = mapPt(r.bot[3], 3);
+
+        ctx.save();
+        ctx.globalAlpha = alphaMult;
+
+        // Cross-ribbon gradient from luminous upper edge across translucent silk body
+        const mxTop = (t1[0] + t2[0]) * 0.5;
+        const myTop = (t1[1] + t2[1]) * 0.5;
+        const mxBot = (b1[0] + b2[0]) * 0.5;
+        const myBot = (b1[1] + b2[1]) * 0.5;
+        const grad = ctx.createLinearGradient(mxTop, myTop, mxBot, myBot);
+        grad.addColorStop(0, r.fill[0]);
+        grad.addColorStop(0.48, r.fill[1]);
+        grad.addColorStop(1, r.fill[2]);
+
+        ctx.beginPath();
+        ctx.moveTo(t0[0], t0[1]);
+        ctx.bezierCurveTo(t1[0], t1[1], t2[0], t2[1], t3[0], t3[1]);
+        ctx.lineTo(b3[0], b3[1]);
+        ctx.bezierCurveTo(b2[0], b2[1], b1[0], b1[1], b0[0], b0[1]);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Soft glowing liquid-light silk rim (layered additive aura, no harsh wireframe)
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.beginPath();
+        ctx.moveTo(t0[0], t0[1]);
+        ctx.bezierCurveTo(t1[0], t1[1], t2[0], t2[1], t3[0], t3[1]);
+        ctx.lineCap = 'round';
+
+        if (r.glowRim) {
+          ctx.strokeStyle = `rgba(147, 51, 234, ${r.glowAlpha * 0.55})`;
+          ctx.lineWidth = r.rimW * 9.5;
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(182, 102, 255, ${r.glowAlpha})`;
+          ctx.lineWidth = r.rimW * 3.8;
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = r.rim;
+        ctx.lineWidth = r.rimW;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawHorizonFlare(cx, cy, flareP, breath, exitP) {
+        if (flareP <= 0.005) return;
+        const alpha = flareP * (1 - exitP * 0.95);
+        const spread = (0.12 + 0.88 * flareP) * (1 + exitP * 0.55);
+        const halfW = Math.min(W * 0.44, 540) * spread;
+        const coreScale = (0.68 + 0.32 * flareP + breath * 0.05) * (1 + exitP * 0.35);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = clamp01(alpha);
+
+        // 1. Lush upward purple atmospheric mist behind base of the A
+        ctx.save();
+        ctx.translate(cx, cy - 12);
+        ctx.scale(1.18, 0.44);
+        const mistR = Math.max(halfW * 0.86, 180);
+        const mistGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, mistR);
+        mistGrad.addColorStop(0, 'rgba(182, 102, 255, 0.46)');
+        mistGrad.addColorStop(0.28, 'rgba(134, 38, 245, 0.26)');
+        mistGrad.addColorStop(0.62, 'rgba(82, 18, 178, 0.09)');
+        mistGrad.addColorStop(1, 'rgba(60, 12, 130, 0)');
+        ctx.fillStyle = mistGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, mistR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 2. Seamless soft horizontal anamorphic glow (pure stretched radial -> zero hard edges)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.055);
+        const anamGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, halfW);
+        anamGrad.addColorStop(0, 'rgba(240, 212, 255, 0.72)');
+        anamGrad.addColorStop(0.22, 'rgba(182, 102, 255, 0.42)');
+        anamGrad.addColorStop(0.55, 'rgba(134, 38, 245, 0.16)');
+        anamGrad.addColorStop(1, 'rgba(124, 58, 237, 0)');
+        ctx.fillStyle = anamGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, halfW, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 3. Crisp tapered horizontal light beam
+        const streakW = halfW * 0.92;
+        const streakGrad = ctx.createLinearGradient(cx - streakW, cy, cx + streakW, cy);
+        streakGrad.addColorStop(0, 'rgba(147, 51, 234, 0)');
+        streakGrad.addColorStop(0.20, 'rgba(176, 86, 255, 0.46)');
+        streakGrad.addColorStop(0.44, 'rgba(243, 230, 255, 0.92)');
+        streakGrad.addColorStop(0.50, 'rgba(255, 255, 255, 1)');
+        streakGrad.addColorStop(0.56, 'rgba(243, 230, 255, 0.92)');
+        streakGrad.addColorStop(0.80, 'rgba(176, 86, 255, 0.46)');
+        streakGrad.addColorStop(1, 'rgba(147, 51, 234, 0)');
+        ctx.fillStyle = streakGrad;
+        ctx.fillRect(cx - streakW, cy - 1.0, streakW * 2, 2.0);
+
+        // 4. Intense radiant pure-white star-core center bloom
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1.85, 0.72);
+        const starR = 42 * coreScale;
+        const starGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, starR);
+        starGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        starGrad.addColorStop(0.14, 'rgba(255, 248, 255, 0.98)');
+        starGrad.addColorStop(0.32, 'rgba(216, 162, 255, 0.68)');
+        starGrad.addColorStop(0.60, 'rgba(147, 51, 234, 0.22)');
+        starGrad.addColorStop(1, 'rgba(124, 58, 237, 0)');
+        ctx.fillStyle = starGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, starR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      const TOTAL_DURATION = 3.05;
+      const EXIT_START = 2.40;
+      let startTime = null;
+      let rafId = 0;
+      let finished = false;
+      let revealTriggered = false;
+      let skipMode = false;
+      let skipStartTime = 0;
+      let skipFromT = 0;
+
+      function triggerHeroReveal() {
+        if (revealTriggered) return;
+        revealTriggered = true;
+        root.classList.add('intro-reveal');
+        startLanyard(15);
+      }
+
+      function cleanup() {
+        if (finished) return;
+        finished = true;
+        cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', resizeCanvas);
+        window.removeEventListener('keydown', onKeyDown);
+        triggerHeroReveal();
+        root.classList.remove('intro-active');
+        overlay.remove();
+        setTimeout(() => root.classList.remove('intro-reveal'), 800);
+      }
+
+      function skipIntro() {
+        if (finished || skipMode) return;
+        skipMode = true;
+        skipStartTime = performance.now();
+        skipFromT = startTime ? Math.max(0, (skipStartTime - startTime) / 1000) : 0;
+        triggerHeroReveal();
+      }
+
+      function onKeyDown(e) {
+        if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          skipIntro();
+        }
+      }
+
+      skipBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        skipIntro();
+      });
+      overlay.addEventListener('click', () => {
+        if (startTime && (performance.now() - startTime) > 450) skipIntro();
+      });
+      window.addEventListener('keydown', onKeyDown);
+
+      function renderFrame(now) {
+        if (finished) return;
+        if (startTime === null) startTime = now;
+
+        let t = (now - startTime) / 1000;
+        let exitP = 0;
+
+        if (skipMode) {
+          const skipElapsed = (now - skipStartTime) / 1000;
+          exitP = easeInOutCubic(clamp01(skipElapsed / 0.34));
+          t = Math.max(skipFromT, 1.85) + skipElapsed;
+          if (skipElapsed >= 0.34) {
+            cleanup();
+            return;
+          }
+        } else {
+          if (t >= EXIT_START) {
+            triggerHeroReveal();
+            exitP = easeInOutCubic(clamp01((t - EXIT_START) / (TOTAL_DURATION - EXIT_START)));
+          }
+          if (t >= TOTAL_DURATION) {
+            cleanup();
+            return;
+          }
+        }
+
+        // Phase progressions
+        const ribbonIn = easeOutQuint(clamp01(t / 0.85));
+        const starIn = easeOutQuint(clamp01((t - 0.10) / 0.80));
+        const flareIn = easeOutExpo(clamp01((t - 0.32) / 0.88));
+        const logoIn = easeOutQuint(clamp01((t - 0.65) / 1.05));
+        const facetJoin = easeOutQuint(clamp01((t - 0.72) / 0.88));
+        const sheenP = clamp01((t - 1.05) / 0.92);
+        const breath = Math.sin(t * 2.4);
+
+        // 1. Deep cosmic void backdrop
+        ctx.fillStyle = '#030109';
+        ctx.fillRect(0, 0, W, H);
+
+        // Ambient violet cosmic depth behind logo & outer ribbon wings
+        const ambientAlpha = ribbonIn * (1 - exitP);
+        if (ambientAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = ambientAlpha;
+
+          const centerBg = ctx.createRadialGradient(W * 0.5, H * 0.52, 0, W * 0.5, H * 0.52, Math.max(W, H) * 0.55);
+          centerBg.addColorStop(0, 'rgba(98, 28, 198, 0.24)');
+          centerBg.addColorStop(0.42, 'rgba(54, 14, 114, 0.10)');
+          centerBg.addColorStop(1, 'rgba(3, 1, 9, 0)');
+          ctx.fillStyle = centerBg;
+          ctx.fillRect(0, 0, W, H);
+
+          const leftWing = ctx.createRadialGradient(W * 0.08, H * 0.62, 0, W * 0.08, H * 0.62, W * 0.42);
+          leftWing.addColorStop(0, 'rgba(124, 58, 237, 0.22)');
+          leftWing.addColorStop(1, 'rgba(3, 1, 9, 0)');
+          ctx.fillStyle = leftWing;
+          ctx.fillRect(0, 0, W, H);
+
+          const rightWing = ctx.createRadialGradient(W * 0.92, H * 0.62, 0, W * 0.92, H * 0.62, W * 0.42);
+          rightWing.addColorStop(0, 'rgba(124, 58, 237, 0.22)');
+          rightWing.addColorStop(1, 'rgba(3, 1, 9, 0)');
+          ctx.fillStyle = rightWing;
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.restore();
+        }
+
+        // 2. Flowing translucent purple silk ribbons
+        const ribbonAlpha = ribbonIn * (1 - exitP * 0.96);
+        for (let i = 0; i < ribbons.length; i++) {
+          drawRibbon(ribbons[i], t, ribbonIn, exitP, ribbonAlpha);
+        }
+
+        // 3. Signature halftone dot-matrix shimmer inside upper-left & lower-right ribbons
+        if (ribbonAlpha > 0.02) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < dotClusters.length; i++) {
+            const d = dotClusters[i];
+            const driftX = d.side * ((1 - ribbonIn) * W * 0.14 + exitP * W * 0.22);
+            const shimmer = 0.68 + 0.32 * Math.sin(t * 2.2 + d.phase);
+            const px = d.nx * W + driftX + Math.cos(t * 1.1 + d.phase) * 2.2;
+            const py = d.ny * H + Math.sin(t * 1.2 + d.phase) * 2.8;
+            ctx.globalAlpha = d.baseAlpha * shimmer * ribbonAlpha;
+            const size = d.r * 3.2;
+            ctx.drawImage(dotSprite, px - size * 0.5, py - size * 0.5, size, size);
+          }
+          ctx.restore();
+        }
+
+        // 4. Cosmic stardust & bokeh particles
+        const starAlphaBase = starIn * (1 - exitP);
+        if (starAlphaBase > 0.01) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            const twinkle = 0.55 + 0.45 * Math.sin(t * (s.hero ? 2.1 : 2.8) + s.phase);
+            const py = ((s.y - (s.hero ? t * 0.003 : t * s.speed)) % 1 + 1) % 1;
+            const px = s.x * W + Math.sin(t * 0.6 + s.phase) * (s.hero ? 2.5 : 4);
+            const yPos = py * H;
+            const sprite = s.hero ? bokehSprite : starSprite;
+            const sz = s.r * (s.hero ? 3.2 : 2.5);
+            ctx.globalAlpha = (s.hero ? 0.92 : s.alpha) * twinkle * starAlphaBase;
+            ctx.drawImage(sprite, px - sz * 0.5, yPos - sz * 0.5, sz, sz);
+          }
+          ctx.restore();
+        }
+
+        // 5. Anamorphic horizontal horizon energy flare
+        drawHorizonFlare(W * 0.5, horizonY, flareIn, breath, exitP);
+
+        // 6. Update GPU-composited SVG Crystalline "A" + Aura + Sheen
+        const floatY = logoIn >= 0.99 ? Math.sin((t - 1.7) * 2.2) * 2.2 : 0;
+        const logoY = (1 - logoIn) * 26 + floatY - exitP * 10;
+        const logoScale = (0.86 + 0.14 * logoIn) * (1 + exitP * 0.18);
+        const logoAlpha = logoIn * (1 - easeInCubic(exitP));
+
+        logoSvg.style.opacity = logoAlpha.toFixed(4);
+        logoSvg.style.transform = `translate3d(0, ${logoY.toFixed(2)}px, 0) scale(${logoScale.toFixed(4)})`;
+
+        // Right crystal facet locks subtly into place from behind the left facet
+        const facetOffX = -(1 - facetJoin) * 14;
+        const facetOffY = (1 - facetJoin) * 8;
+        rightFacet.style.transform = `translate3d(${facetOffX.toFixed(2)}px, ${facetOffY.toFixed(2)}px, 0)`;
+        rightFacet.style.opacity = clamp01(facetJoin * 1.15).toFixed(4);
+
+        // Outer neon purple aura behind logo
+        const auraScale = (0.72 + 0.30 * logoIn + breath * 0.03) * (1 + exitP * 0.28);
+        const auraAlpha = logoIn * (0.88 + breath * 0.08) * (1 - exitP);
+        auraEl.style.opacity = clamp01(auraAlpha).toFixed(4);
+        auraEl.style.transform = `scale(${auraScale.toFixed(4)})`;
+
+        // Specular diagonal crystal light sweep across the A
+        if (sheenP > 0 && sheenP < 1 && exitP < 0.2) {
+          const sx = -40 + easeInOutCubic(sheenP) * 420;
+          const sAlpha = Math.sin(sheenP * Math.PI) * 0.85;
+          sheenGroup.setAttribute('transform', `translate(${sx.toFixed(1)}, 0)`);
+          sheenGroup.style.opacity = sAlpha.toFixed(4);
+        } else {
+          sheenGroup.style.opacity = '0';
+        }
+
+        // Subtle Skip pill appears gently after 0.45s and fades on exit
+        const skipAlpha = clamp01((t - 0.45) / 0.35) * (1 - exitP * 2);
+        skipBtn.style.opacity = clamp01(skipAlpha).toFixed(3);
+
+        // Smooth overlay fade into live Hero
+        overlay.style.opacity = (1 - easeInCubic(exitP)).toFixed(4);
+
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      rafId = requestAnimationFrame(renderFrame);
+
+      // Failsafe: never leave overlay stuck if tab was backgrounded
+      setTimeout(() => { if (!finished) cleanup(); }, 6000);
+    })();
 
     // Animated Skill Bars
     const barObs = new IntersectionObserver((entries) => {
