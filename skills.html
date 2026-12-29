@@ -643,6 +643,21 @@
       if (miniCard3d) {
         miniCard3d.addEventListener('click', () => miniCard3d.classList.toggle('flipped'));
       }
+
+      // Pause demo video when scrolled off-screen to keep mobile scrolling at 120fps
+      const demoVideo = document.querySelector('.proj-video');
+      if (demoVideo && 'IntersectionObserver' in window) {
+        const vidObs = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              demoVideo.play().catch(() => {});
+            } else {
+              demoVideo.pause();
+            }
+          });
+        }, { threshold: 0.15 });
+        vidObs.observe(demoVideo);
+      }
     })();
   </script>
 </body>

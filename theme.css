@@ -101,7 +101,7 @@ body {
   flex-direction: column;
 }
 
-/* Top scroll progress beam (compositor-only scaleX) */
+/* Top scroll progress beam (pure compositor scaleX, zero shadow repaint) */
 .scroll-progress {
   position: fixed;
   top: 0;
@@ -113,19 +113,20 @@ body {
   transform-origin: left center;
   transform: scaleX(0);
   background: linear-gradient(90deg, #6d28d9, #a855f7, #e9d5ff);
-  box-shadow: 0 0 12px rgba(168, 85, 247, 0.7);
   will-change: transform;
 }
 
-/* Layered obsidian & silk aurora backdrop */
+/* Single isolated GPU layer for obsidian & silk aurora backdrop (zero mask-image cost) */
 .bg-layer {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
   background:
-    radial-gradient(ellipse 72% 48% at 50% -8%, rgba(124, 58, 237, 0.20) 0%, transparent 70%),
+    radial-gradient(ellipse 72% 48% at 50% -8%, rgba(124, 58, 237, 0.22) 0%, transparent 70%),
     radial-gradient(ellipse 52% 46% at 88% 22%, rgba(147, 51, 234, 0.14) 0%, transparent 68%),
     radial-gradient(ellipse 50% 44% at 12% 84%, rgba(91, 33, 182, 0.15) 0%, transparent 70%);
 }
@@ -137,19 +138,8 @@ body {
   top: -10vh;
   width: 58vw;
   height: 115vh;
-  background: linear-gradient(142deg, rgba(139, 92, 246, 0.14) 0%, rgba(76, 29, 149, 0.04) 46%, transparent 70%);
+  background: linear-gradient(142deg, rgba(139, 92, 246, 0.13) 0%, rgba(76, 29, 149, 0.04) 46%, transparent 70%);
   transform: skewX(-18deg);
-}
-
-.bg-layer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(233, 213, 255, 0.10) 1px, transparent 1px);
-  background-size: 46px 46px;
-  mask-image: radial-gradient(ellipse 75% 60% at 50% 24%, #000 18%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 24%, #000 18%, transparent 78%);
-  opacity: 0.45;
 }
 
 /* Compositor-only desktop cursor spotlight */
@@ -197,16 +187,25 @@ nav.site-nav {
   gap: 0.2rem;
   padding: 0.34rem;
   border-radius: 999px;
-  background: rgba(11, 7, 22, 0.80);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid rgba(216, 180, 254, 0.16);
+  background: rgba(12, 8, 24, 0.90);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(216, 180, 254, 0.18);
   box-shadow:
-    0 14px 40px rgba(0, 0, 0, 0.56),
-    0 0 28px rgba(124, 58, 237, 0.14),
+    0 12px 32px rgba(0, 0, 0, 0.54),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   view-transition-name: site-nav;
   max-width: 100%;
+  transform: translateZ(0);
+}
+
+/* Disable fixed backdrop blur on touch devices for locked 120fps Android scrolling */
+@media (hover: none) {
+  nav.site-nav {
+    background: rgba(12, 8, 24, 0.95);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 /* Animated sliding active indicator pill */
@@ -219,14 +218,12 @@ nav.site-nav {
   border-radius: 999px;
   background: linear-gradient(135deg, #6d28d9 0%, #8b3cf7 52%, #a855f7 100%);
   box-shadow:
-    0 6px 22px rgba(147, 51, 234, 0.52),
-    0 0 0 1px rgba(233, 213, 255, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    0 4px 16px rgba(147, 51, 234, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
   transform: translate3d(0, 0, 0);
-  will-change: transform, width, opacity;
   view-transition-name: nav-active-pill;
 }
 
@@ -451,23 +448,21 @@ html:not(.js-ready) nav.site-nav a.active {
   .grid-4 { grid-template-columns: 1fr; }
 }
 
-/* Signature Glass Panel with cursor-following radial sheen */
+/* Signature Obsidian-Amethyst Panel (zero backdrop-filter readback -> 120fps scroll) */
 .panel {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(165deg, rgba(24, 16, 42, 0.78) 0%, rgba(13, 8, 24, 0.78) 100%);
+  contain: layout style;
+  background: linear-gradient(165deg, rgba(22, 14, 40, 0.92) 0%, rgba(11, 7, 22, 0.95) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: clamp(1.3rem, 2.8vw, 1.85rem);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 12px 28px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
   transition:
-    transform 0.32s var(--ease-spring),
-    border-color 0.25s ease,
-    box-shadow 0.32s ease;
+    transform 0.28s var(--ease-spring),
+    border-color 0.22s ease;
 }
 
 .panel::before {
@@ -476,26 +471,30 @@ html:not(.js-ready) nav.site-nav a.active {
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 0%),
+    340px circle at var(--mx, 50%) var(--my, 0%),
     rgba(168, 85, 247, 0.16),
     transparent 62%
   );
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.26s ease;
 }
 
-.panel:hover::before {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .panel:hover::before {
+    opacity: 1;
+  }
+
+  .panel:hover {
+    border-color: var(--border-strong);
+    transform: translate3d(0, -4px, 0);
+  }
 }
 
-.panel:hover {
-  border-color: var(--border-strong);
-  transform: translate3d(0, -4px, 0);
-  box-shadow:
-    0 22px 50px rgba(0, 0, 0, 0.48),
-    0 0 32px rgba(124, 58, 237, 0.16),
-    inset 0 1px 0 rgba(233, 213, 255, 0.16);
+@media (hover: none) {
+  .panel::before {
+    display: none;
+  }
 }
 
 .panel > * {
@@ -525,7 +524,6 @@ html:not(.js-ready) nav.site-nav a.active {
     transform 0.22s var(--ease-spring),
     background 0.22s ease,
     border-color 0.22s ease,
-    box-shadow 0.25s ease,
     color 0.2s ease;
 }
 
@@ -534,7 +532,6 @@ html:not(.js-ready) nav.site-nav a.active {
   border-color: var(--border-strong);
   background: rgba(168, 85, 247, 0.16);
   transform: translate3d(0, -2px, 0);
-  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .btn:active {
@@ -546,16 +543,13 @@ html:not(.js-ready) nav.site-nav a.active {
   color: #fff;
   border-color: rgba(233, 213, 255, 0.25);
   box-shadow:
-    0 10px 28px rgba(124, 58, 237, 0.40),
+    0 8px 22px rgba(124, 58, 237, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .btn-primary:hover {
   background: linear-gradient(135deg, #7c3aed 0%, #9b4dff 55%, #b46bff 100%);
   border-color: rgba(233, 213, 255, 0.45);
-  box-shadow:
-    0 16px 36px rgba(147, 51, 234, 0.52),
-    inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 
 /* Bottom Page Navigation */
@@ -570,18 +564,17 @@ html:not(.js-ready) nav.site-nav a.active {
   flex-wrap: wrap;
 }
 
-/* Scroll-triggered reveal animation (progressive enhancement) */
+/* Scroll-triggered reveal animation (no permanent will-change VRAM bloat) */
 html.js-ready [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
+  transform: translate3d(0, 18px, 0);
   transition:
-    opacity 0.62s var(--ease-out-expo) var(--d, 0ms),
-    transform 0.62s var(--ease-out-expo) var(--d, 0ms);
-  will-change: opacity, transform;
+    opacity 0.56s var(--ease-out-expo) var(--d, 0ms),
+    transform 0.56s var(--ease-out-expo) var(--d, 0ms);
 }
 
 html.js-ready [data-reveal="scale"] {
-  transform: translate3d(0, 14px, 0) scale(0.97);
+  transform: translate3d(0, 12px, 0) scale(0.975);
 }
 
 html.js-ready [data-reveal].is-visible {
@@ -598,19 +591,17 @@ html.js-ready [data-reveal].is-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(22, 13, 42, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(22, 13, 42, 0.96);
   border: 1px solid var(--border-strong);
   color: #fff;
   padding: 0.68rem 1.25rem;
   border-radius: 999px;
   font-size: 0.86rem;
   font-weight: 500;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62), 0 0 24px rgba(147, 51, 234, 0.28);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62);
   z-index: 140;
   opacity: 0;
-  transition: transform 0.34s var(--ease-spring), opacity 0.26s ease;
+  transition: transform 0.32s var(--ease-spring), opacity 0.24s ease;
   pointer-events: none;
   white-space: nowrap;
 }
@@ -624,9 +615,7 @@ html.js-ready [data-reveal].is-visible {
 .modal-bg {
   position: fixed;
   inset: 0;
-  background: rgba(4, 2, 10, 0.84);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(4, 2, 10, 0.88);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -635,7 +624,7 @@ html.js-ready [data-reveal].is-visible {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.28s ease, visibility 0.28s ease;
+  transition: opacity 0.26s ease, visibility 0.26s ease;
 }
 
 .modal-bg.open {

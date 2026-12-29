@@ -807,50 +807,42 @@
         <div class="intro-aura" id="introAura"></div>
         <svg id="introLogoSvg" viewBox="0 0 240 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
-            <!-- Rich static GPU neon purple bloom around the A -->
-            <filter id="aOuterBloom" x="-55%" y="-55%" width="210%" height="210%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="b1" />
-              <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="b2" />
-              <feMerge>
-                <feMergeNode in="b1" />
-                <feMergeNode in="b2" />
-              </feMerge>
-            </filter>
-
-            <!-- Soft internal frosted crystal blur for organic glowing facets -->
-            <filter id="aSoftFacet" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3.5" />
-            </filter>
-
             <!-- Left foreground facet: luminous pale-lavender apex sweeping down to electric purple -->
             <linearGradient id="aLeftGrad" x1="126" y1="16" x2="48" y2="184" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#fbf3ff" />
-              <stop offset="20%" stop-color="#e8c8ff" />
-              <stop offset="48%" stop-color="#c47eff" />
-              <stop offset="76%" stop-color="#9e45ff" />
+              <stop offset="0%" stop-color="#fdf7ff" />
+              <stop offset="22%" stop-color="#e8c8ff" />
+              <stop offset="50%" stop-color="#c47eff" />
+              <stop offset="78%" stop-color="#9e45ff" />
               <stop offset="100%" stop-color="#9038f5" />
             </linearGradient>
 
+            <!-- Soft frosted quartz internal sheen gradient (zero feGaussianBlur cost) -->
+            <radialGradient id="aLeftLuster" cx="116" cy="54" r="95" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34" />
+              <stop offset="48%" stop-color="#f3e8ff" stop-opacity="0.12" />
+              <stop offset="100%" stop-color="#7c22d4" stop-opacity="0" />
+            </radialGradient>
+
             <!-- Right tucked facet: deep electric indigo crease opening into glowing vivid lilac -->
             <linearGradient id="aRightGrad" x1="132" y1="62" x2="198" y2="184" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#370878" />
-              <stop offset="26%" stop-color="#5d16c4" />
+              <stop offset="0%" stop-color="#30066a" />
+              <stop offset="26%" stop-color="#5a15bf" />
               <stop offset="56%" stop-color="#8730f5" />
               <stop offset="84%" stop-color="#b260ff" />
-              <stop offset="100%" stop-color="#ca85ff" />
+              <stop offset="100%" stop-color="#ce8cff" />
             </linearGradient>
 
             <!-- Upward horizon bounce light on bottom feet -->
             <linearGradient id="aBottomBounce" x1="120" y1="184" x2="120" y2="132" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#e9d5ff" stop-opacity="0.38" />
+              <stop offset="0%" stop-color="#e9d5ff" stop-opacity="0.40" />
               <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
             </linearGradient>
 
             <!-- Subtle luminous rim edge -->
             <linearGradient id="aEdgeHighlight" x1="120" y1="16" x2="120" y2="186" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78" />
-              <stop offset="42%" stop-color="#e9d5ff" stop-opacity="0.34" />
-              <stop offset="100%" stop-color="#c084fc" stop-opacity="0.22" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82" />
+              <stop offset="42%" stop-color="#e9d5ff" stop-opacity="0.36" />
+              <stop offset="100%" stop-color="#c084fc" stop-opacity="0.24" />
             </linearGradient>
 
             <!-- Specular crystal sheen sweep -->
@@ -876,38 +868,34 @@
             </clipPath>
           </defs>
 
-          <!-- Static bloom silhouette under logo -->
-          <g filter="url(#aOuterBloom)" opacity="0.78">
-            <use href="#aRightShape" fill="#8b2cf5" />
-            <use href="#aLeftShape" fill="#c06bff" />
+          <!-- Pure vector soft neon halo strokes (zero Gaussian filter cost) -->
+          <g opacity="0.10">
+            <use href="#aRightShape" fill="none" stroke="#8b2cf5" stroke-width="20" stroke-linejoin="round" />
+            <use href="#aLeftShape" fill="none" stroke="#c06bff" stroke-width="20" stroke-linejoin="round" />
+          </g>
+          <g opacity="0.18">
+            <use href="#aRightShape" fill="none" stroke="#a855f7" stroke-width="7" stroke-linejoin="round" />
+            <use href="#aLeftShape" fill="none" stroke="#d8b4fe" stroke-width="7" stroke-linejoin="round" />
           </g>
 
           <!-- RIGHT ARM (Background Folded Crystal Facet) -->
           <g id="introRightFacet">
             <use href="#aRightShape" fill="url(#aRightGrad)" />
-            <!-- Soft stepped luminous crystal bands inside right arm -->
-            <g clip-path="url(#clipRightArm)" filter="url(#aSoftFacet)">
-              <polygon points="116,96 146,52 168,94 134,128" fill="#29045c" opacity="0.46" />
-              <polygon points="134,128 168,94 190,138 152,164" fill="#8b2cf5" opacity="0.22" />
-              <polygon points="152,164 190,138 214,184 160,184" fill="#d8b4fe" opacity="0.20" />
-            </g>
             <g clip-path="url(#clipRightArm)">
+              <polygon points="116,96 146,52 166,92 134,126" fill="#29045c" opacity="0.34" />
+              <polygon points="150,162 190,136 214,184 160,184" fill="#d8b4fe" opacity="0.16" />
               <rect x="115" y="130" width="102" height="56" fill="url(#aBottomBounce)" />
             </g>
-            <use href="#aRightShape" stroke="rgba(216,180,254,0.22)" stroke-width="1" />
+            <use href="#aRightShape" stroke="rgba(216,180,254,0.24)" stroke-width="1" />
           </g>
 
           <!-- LEFT ARM (Foreground Overlapping Bright Crystal Facet) -->
           <g id="introLeftFacet">
             <use href="#aLeftShape" fill="url(#aLeftGrad)" />
-            <!-- Soft frosted quartz luster patches inside left arm -->
-            <g clip-path="url(#clipLeftArm)" filter="url(#aSoftFacet)">
-              <polygon points="118,12 148,57 104,88 86,52" fill="#ffffff" opacity="0.24" />
-              <polygon points="84,56 112,84 126,102 74,126 58,98" fill="#f3e8ff" opacity="0.14" />
-              <polygon points="74,124 114,118 82,184 42,184" fill="#7c22d4" opacity="0.18" />
-              <polygon points="30,184 72,114 92,138 66,184" fill="#e9d5ff" opacity="0.12" />
-            </g>
             <g clip-path="url(#clipLeftArm)">
+              <rect x="20" y="10" width="140" height="180" fill="url(#aLeftLuster)" />
+              <polygon points="118,12 148,57 104,88 86,52" fill="#ffffff" opacity="0.14" />
+              <polygon points="74,124 114,118 82,184 42,184" fill="#7c22d4" opacity="0.14" />
               <rect x="24" y="132" width="66" height="54" fill="url(#aBottomBounce)" />
             </g>
             <!-- Soft inner ridge highlight -->
@@ -1294,13 +1282,17 @@
       cardH = stage.offsetHeight;
       restY = window.innerWidth < 920 ? 34 : 52;
       if (!dragging) x = anchorX;
+      wakeLanyard();
     }
-    window.addEventListener('resize', recalc);
-    recalc();
+    window.addEventListener('resize', recalc, { passive: true });
 
     const cardHint = document.getElementById('cardHint');
     const qrZoomBtn = document.getElementById('qrZoomBtn');
     let hasFlippedOnce = false;
+    let lanyardRaf = 0;
+    let lastTickTime = 0;
+    let lastStrapD = '';
+    let lanyardActive = false;
 
     function flipCard() {
       targetFlip = targetFlip === 0 ? 180 : 0;
@@ -1310,6 +1302,7 @@
         cardHint.classList.add('hidden');
       }
       qrZoomBtn.classList.toggle('visible', targetFlip === 180);
+      wakeLanyard();
     }
 
     stage.addEventListener('pointerdown', (e) => {
@@ -1321,6 +1314,7 @@
       dragOffX = (e.clientX - rect.left) - x;
       dragOffY = (e.clientY - rect.top) - y;
       stage.setPointerCapture(e.pointerId);
+      wakeLanyard();
     });
     stage.addEventListener('pointermove', (e) => {
       if (!dragging) return;
@@ -1331,54 +1325,99 @@
       vy = (ny - y) * 0.55;
       x = Math.max(0, Math.min(zW, nx));
       y = Math.max(12, Math.min(zH - cardH * 0.55, ny));
+      wakeLanyard();
     });
-    stage.addEventListener('pointerup', () => dragging = false);
-    stage.addEventListener('pointercancel', () => dragging = false);
+    stage.addEventListener('pointerup', () => { dragging = false; wakeLanyard(); });
+    stage.addEventListener('pointercancel', () => { dragging = false; wakeLanyard(); });
 
-    zone.addEventListener('pointermove', (e) => {
-      const rect = zone.getBoundingClientRect();
-      const dx = ((e.clientX - rect.left) - x) / (zW * 0.5 || 1);
-      const dy = ((e.clientY - rect.top) - (y + cardH * 0.5)) / (zH * 0.5 || 1);
-      tiltY = Math.max(-16, Math.min(16, dx * 18));
-      tiltX = Math.max(-12, Math.min(12, -dy * 14));
-      const g = `radial-gradient(circle at ${50 + dx * 38}% ${35 + dy * 38}%, rgba(255,255,255,0.55), transparent 60%)`;
-      glareFront.style.background = g;
-      glareBack.style.background = g;
-    });
-
-    let lanyardStarted = false;
-    function renderLanyardOnce() {
-      const angle = Math.max(-22, Math.min(22, (anchorX - x) * 0.085 - vx * 0.55));
-      stage.style.transform = `translate3d(${x - cardW / 2}px, ${y}px, 0) rotate(${angle}deg)`;
-      card3d.style.transform = `rotateY(${currentFlip + tiltY}deg) rotateX(${tiltX}deg)`;
-      const cx = (anchorX + x) / 2 + (x - anchorX) * 0.14;
-      const cy = (y + 60) * 0.48;
-      const d = `M ${anchorX} 0 Q ${cx} ${cy}, ${x} ${y + 52}`;
-      strapPath.setAttribute('d', d);
-      strapShadow.setAttribute('d', d);
-      strapStitch.setAttribute('d', d);
+    const isFinePtr = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (isFinePtr) {
+      zone.addEventListener('pointermove', (e) => {
+        const rect = zone.getBoundingClientRect();
+        const dx = ((e.clientX - rect.left) - x) / (zW * 0.5 || 1);
+        const dy = ((e.clientY - rect.top) - (y + cardH * 0.5)) / (zH * 0.5 || 1);
+        tiltY = Math.max(-16, Math.min(16, dx * 18));
+        tiltX = Math.max(-12, Math.min(12, -dy * 14));
+        const g = `radial-gradient(circle at ${50 + dx * 38}% ${35 + dy * 38}%, rgba(255,255,255,0.55), transparent 60%)`;
+        glareFront.style.background = g;
+        glareBack.style.background = g;
+        wakeLanyard();
+      }, { passive: true });
+      zone.addEventListener('pointerleave', () => {
+        tiltX = 0;
+        tiltY = 0;
+        wakeLanyard();
+      }, { passive: true });
     }
 
-    function tick() {
+    function renderLanyardOnce() {
+      const angle = Math.max(-22, Math.min(22, (anchorX - x) * 0.085 - vx * 0.55));
+      stage.style.transform = `translate3d(${(x - cardW / 2).toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${angle.toFixed(2)}deg)`;
+      card3d.style.transform = `rotateY(${(currentFlip + tiltY).toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg)`;
+      const cx = (anchorX + x) / 2 + (x - anchorX) * 0.14;
+      const cy = (y + 60) * 0.48;
+      const d = `M ${anchorX.toFixed(1)} 0 Q ${cx.toFixed(1)} ${cy.toFixed(1)}, ${x.toFixed(1)} ${(y + 52).toFixed(1)}`;
+      if (d !== lastStrapD) {
+        lastStrapD = d;
+        strapPath.setAttribute('d', d);
+        strapShadow.setAttribute('d', d);
+        strapStitch.setAttribute('d', d);
+      }
+    }
+
+    function tick(now) {
+      lanyardRaf = 0;
+      const dt = lastTickTime ? Math.min(2.5, Math.max(0.25, (now - lastTickTime) / 16.6667)) : 1;
+      lastTickTime = now;
+
       if (!dragging) {
-        const k = 0.036, damp = 0.91;
+        const k = 0.036 * dt;
+        const damp = Math.pow(0.91, dt);
         vx = (vx + (anchorX - x) * k) * damp;
         vy = (vy + (restY - y) * k) * damp;
-        x += vx; y += vy;
+        x += vx * dt;
+        y += vy * dt;
       }
-      currentFlip += (targetFlip - currentFlip) * 0.12;
+
+      const flipLerp = 1 - Math.pow(0.88, dt);
+      currentFlip += (targetFlip - currentFlip) * flipLerp;
       renderLanyardOnce();
-      requestAnimationFrame(tick);
+
+      const settled =
+        !dragging &&
+        Math.abs(vx) < 0.018 &&
+        Math.abs(vy) < 0.018 &&
+        Math.abs(anchorX - x) < 0.05 &&
+        Math.abs(restY - y) < 0.05 &&
+        Math.abs(targetFlip - currentFlip) < 0.05;
+
+      if (!settled) {
+        lanyardRaf = requestAnimationFrame(tick);
+      } else {
+        x = anchorX;
+        y = restY;
+        vx = 0;
+        vy = 0;
+        currentFlip = targetFlip;
+        renderLanyardOnce();
+        lastTickTime = 0;
+      }
+    }
+
+    function wakeLanyard() {
+      if (!lanyardActive || lanyardRaf) return;
+      lastTickTime = 0;
+      lanyardRaf = requestAnimationFrame(tick);
     }
 
     function startLanyard(initialVx) {
-      if (lanyardStarted) return;
-      lanyardStarted = true;
+      lanyardActive = true;
       recalc();
       if (typeof initialVx === 'number') vx = initialVx;
-      tick();
+      wakeLanyard();
     }
 
+    recalc();
     renderLanyardOnce();
 
     // ===== 60FPS CINEMATIC OPENING ANIMATION =====
@@ -1583,16 +1622,47 @@
       ];
 
       let W = 1, H = 1, dpr = 1, horizonY = 0;
+      const bgCache = document.createElement('canvas');
+      const bgCtx = bgCache.getContext('2d', { alpha: false });
+
+      function buildBgCache() {
+        bgCache.width = Math.max(1, Math.round(W * dpr));
+        bgCache.height = Math.max(1, Math.round(H * dpr));
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bgCtx.fillStyle = '#030109';
+        bgCtx.fillRect(0, 0, W, H);
+
+        const centerBg = bgCtx.createRadialGradient(W * 0.5, H * 0.52, 0, W * 0.5, H * 0.52, Math.max(W, H) * 0.55);
+        centerBg.addColorStop(0, 'rgba(98, 28, 198, 0.25)');
+        centerBg.addColorStop(0.42, 'rgba(54, 14, 114, 0.11)');
+        centerBg.addColorStop(1, 'rgba(3, 1, 9, 0)');
+        bgCtx.fillStyle = centerBg;
+        bgCtx.fillRect(0, 0, W, H);
+
+        const leftWing = bgCtx.createRadialGradient(W * 0.08, H * 0.62, 0, W * 0.08, H * 0.62, W * 0.42);
+        leftWing.addColorStop(0, 'rgba(124, 58, 237, 0.22)');
+        leftWing.addColorStop(1, 'rgba(3, 1, 9, 0)');
+        bgCtx.fillStyle = leftWing;
+        bgCtx.fillRect(0, 0, W, H);
+
+        const rightWing = bgCtx.createRadialGradient(W * 0.92, H * 0.62, 0, W * 0.92, H * 0.62, W * 0.42);
+        rightWing.addColorStop(0, 'rgba(124, 58, 237, 0.22)');
+        rightWing.addColorStop(1, 'rgba(3, 1, 9, 0)');
+        bgCtx.fillStyle = rightWing;
+        bgCtx.fillRect(0, 0, W, H);
+      }
 
       function resizeCanvas() {
         W = window.innerWidth;
         H = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const maxDpr = W < 900 ? 1.35 : 1.75;
+        dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
         canvas.width = Math.round(W * dpr);
         canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const rect = logoAnchor.getBoundingClientRect();
         horizonY = rect.height > 0 ? (rect.bottom + rect.height * 0.15) : (H * 0.69);
+        buildBgCache();
       }
 
       resizeCanvas();
@@ -1831,37 +1901,8 @@
         const sheenP = clamp01((t - 1.05) / 0.92);
         const breath = Math.sin(t * 2.4);
 
-        // 1. Deep cosmic void backdrop
-        ctx.fillStyle = '#030109';
-        ctx.fillRect(0, 0, W, H);
-
-        // Ambient violet cosmic depth behind logo & outer ribbon wings
-        const ambientAlpha = ribbonIn * (1 - exitP);
-        if (ambientAlpha > 0.01) {
-          ctx.save();
-          ctx.globalAlpha = ambientAlpha;
-
-          const centerBg = ctx.createRadialGradient(W * 0.5, H * 0.52, 0, W * 0.5, H * 0.52, Math.max(W, H) * 0.55);
-          centerBg.addColorStop(0, 'rgba(98, 28, 198, 0.24)');
-          centerBg.addColorStop(0.42, 'rgba(54, 14, 114, 0.10)');
-          centerBg.addColorStop(1, 'rgba(3, 1, 9, 0)');
-          ctx.fillStyle = centerBg;
-          ctx.fillRect(0, 0, W, H);
-
-          const leftWing = ctx.createRadialGradient(W * 0.08, H * 0.62, 0, W * 0.08, H * 0.62, W * 0.42);
-          leftWing.addColorStop(0, 'rgba(124, 58, 237, 0.22)');
-          leftWing.addColorStop(1, 'rgba(3, 1, 9, 0)');
-          ctx.fillStyle = leftWing;
-          ctx.fillRect(0, 0, W, H);
-
-          const rightWing = ctx.createRadialGradient(W * 0.92, H * 0.62, 0, W * 0.92, H * 0.62, W * 0.42);
-          rightWing.addColorStop(0, 'rgba(124, 58, 237, 0.22)');
-          rightWing.addColorStop(1, 'rgba(3, 1, 9, 0)');
-          ctx.fillStyle = rightWing;
-          ctx.fillRect(0, 0, W, H);
-
-          ctx.restore();
-        }
+        // 1. Pre-rendered cosmic void & nebula backdrop (single fast GPU blit)
+        ctx.drawImage(bgCache, 0, 0, W, H);
 
         // 2. Flowing translucent purple silk ribbons
         const ribbonAlpha = ribbonIn * (1 - exitP * 0.96);
