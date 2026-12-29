@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ช่องทางการติดต่อ — อัครพงษ์ มะสะพันธ์</title>
+  <meta name="description" content="ช่องทางการติดต่อ อัครพงษ์ มะสะพันธ์ (ป้าย) — โทรศัพท์ อีเมล LINE ID Facebook และ QR Code พร้อมส่งข้อความด่วน" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>document.documentElement.classList.add('js-ready');</script>
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-top: 1.1rem;
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.10);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: #a7f3d0;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.85);
+      animation: statusPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.28); opacity: 1; }
+    }
+
+    .contact-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .contact-layout { grid-template-columns: 1fr; }
+    }
+
+    .channels-stack {
+      display: grid;
+      gap: 0.95rem;
+    }
+
+    .channel-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.15rem 1.3rem;
+      border-radius: 20px;
+      text-align: left;
+    }
+
+    .channel-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, rgba(124, 58, 237, 0.26), rgba(76, 29, 149, 0.16));
+      border: 1px solid rgba(216, 180, 254, 0.22);
+      color: var(--lavender);
+      transition: transform 0.28s var(--ease-spring), background 0.25s ease;
+    }
+
+    .channel-card:hover .channel-icon {
+      transform: scale(1.06) rotate(-3deg);
+      background: linear-gradient(145deg, rgba(147, 51, 234, 0.42), rgba(91, 33, 182, 0.28));
+      color: #fff;
+    }
+
+    .channel-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .channel-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--purple-bright);
+    }
+
+    .channel-val {
+      font-size: clamp(0.98rem, 2.2vw, 1.08rem);
+      font-weight: 600;
+      color: #fff;
+      word-break: break-word;
+      margin-top: 0.1rem;
+    }
+
+    .channel-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+
+    .channel-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .icon-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.32rem;
+      padding: 0.5rem 0.82rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--lavender);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .icon-action:hover {
+      color: #fff;
+      border-color: var(--border-strong);
+      background: rgba(168, 85, 247, 0.22);
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .icon-action:active {
+      transform: scale(0.94);
+    }
+
+    .icon-action.is-copied {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+    }
+
+    @media (max-width: 520px) {
+      .channel-card {
+        flex-wrap: wrap;
+      }
+      .channel-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 0.45rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+    }
+
+    /* Interactive 3D QR Showcase Card */
+    .qr-showcase {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+      margin-bottom: 1.2rem;
+    }
+
+    @media (max-width: 520px) {
+      .qr-showcase {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    .contact-3d-wrap {
+      width: 122px;
+      height: 180px;
+      perspective: 950px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .contact-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.72s var(--ease-spring);
+      transform: rotateY(-10deg) rotateX(4deg);
+    }
+
+    .contact-3d-wrap:hover .contact-3d {
+      transform: rotateY(8deg) rotateX(-2deg) translate3d(0, -4px, 0);
+    }
+
+    .contact-3d-wrap.flipped .contact-3d {
+      transform: rotateY(180deg);
+    }
+
+    .contact-3d-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow:
+        0 18px 38px rgba(0, 0, 0, 0.62),
+        0 0 0 1px rgba(216, 180, 254, 0.34),
+        0 0 28px rgba(124, 58, 237, 0.22);
+    }
+
+    .contact-3d-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .contact-3d-front {
+      transform: rotateY(180deg);
+    }
+
+    .qr-meta h3 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 0.32rem;
+    }
+
+    .qr-meta p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .qr-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 520px) {
+      .qr-btn-row { justify-content: center; }
+    }
+
+    /* Quick Message Composer */
+    .composer-title {
+      font-size: 1.06rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .composer-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .topic-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.48rem;
+      margin-bottom: 1rem;
+    }
+
+    .topic-chip {
+      padding: 0.4rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .topic-chip:hover {
+      color: #fff;
+      border-color: var(--border-strong);
+    }
+
+    .topic-chip.active {
+      background: linear-gradient(135deg, var(--purple-deep), var(--purple));
+      border-color: rgba(233, 213, 255, 0.52);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.34);
+    }
+
+    .topic-chip:active {
+      transform: scale(0.95);
+    }
+
+    .field-group {
+      display: grid;
+      gap: 0.72rem;
+      margin-bottom: 1.05rem;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 0.72rem 0.95rem;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(7, 4, 14, 0.66);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field-input::placeholder {
+      color: rgba(166, 155, 184, 0.65);
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--purple-bright);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+    }
+
+    textarea.field-input {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    .composer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .composer-actions .btn {
+      flex: 1;
+      min-width: 165px;
+      padding: 0.72rem 1rem;
+      font-size: 0.86rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .status-dot { animation: none; }
+      .contact-3d { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body data-page="contact">
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="bg-layer" aria-hidden="true"></div>
+  <div id="spotlight" aria-hidden="true"></div>
+
+  <!-- Animated Floating Navigation -->
+  <div class="nav-wrap">
+    <nav class="site-nav" aria-label="เมนูหลัก">
+      <span class="nav-indicator" aria-hidden="true"></span>
+      <a href="index.html" data-nav="index">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>หน้าแรก</span>
+      </a>
+      <a href="skills.html" data-nav="skills">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/></svg>
+        <span>ทักษะ</span>
+      </a>
+      <a href="education.html" data-nav="education">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span>การศึกษา</span>
+      </a>
+      <a href="experience.html" data-nav="experience">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        <span>ประสบการณ์</span>
+      </a>
+      <a href="contact.html" data-nav="contact" class="active" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>ติดต่อ</span>
+      </a>
+    </nav>
+  </div>
+
+  <main class="container page-main">
+    <header class="page-hero" data-reveal>
+      <div class="kicker">Let's Connect</div>
+      <h1 class="page-title">ช่องทางการ<span class="accent">ติดต่อ</span></h1>
+      <p class="page-subtitle">
+        ยินดีรับฟังโอกาสในการร่วมงาน ฝึกงาน หรือพูดคุยแลกเปลี่ยนเรื่อง Generative AI และงานออกแบบสื่อดิจิทัลครับ
+        แตะคัดลอกข้อมูลหรือส่งข้อความด่วนได้ทันที
+      </p>
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>พร้อมเรียนรู้และร่วมงาน · นครนายก / กรุงเทพฯ</span>
+      </div>
+    </header>
+
+    <div class="contact-layout">
+      <!-- Direct Contact Channels -->
+      <section class="channels-stack" aria-label="ช่องทางติดต่อโดยตรง">
+        <div class="panel channel-card" data-reveal style="--d: 40ms">
+          <div class="channel-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div class="channel-info">
+            <div class="channel-label">Phone</div>
+            <div class="channel-val">064-120-2717</div>
+            <div class="channel-sub">โทรสอบถามหรือนัดสัมภาษณ์ได้โดยตรง</div>
+          </div>
+          <div class="channel-actions">
+            <button class="icon-action" type="button" data-copy="0641202717">คัดลอก</button>
+            <a class="icon-action" href="tel:0641202717">โทรออก</a>
+          </div>
+        </div>
+
+        <div class="panel channel-card" data-reveal style="--d: 90ms">
+          <div class="channel-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </div>
+          <div class="channel-info">
+            <div class="channel-label">Email</div>
+            <div class="channel-val">pry8524@gmail.com</div>
+            <div class="channel-sub">เหมาะสำหรับส่งรายละเอียดงานและเอกสาร</div>
+          </div>
+          <div class="channel-actions">
+            <button class="icon-action" type="button" data-copy="pry8524@gmail.com">คัดลอก</button>
+            <a class="icon-action" href="mailto:pry8524@gmail.com">ส่งเมล</a>
+          </div>
+        </div>
+
+        <div class="panel channel-card" data-reveal style="--d: 140ms">
+          <div class="channel-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </div>
+          <div class="channel-info">
+            <div class="channel-label">LINE ID</div>
+            <div class="channel-val">slo-slo01</div>
+            <div class="channel-sub">ตอบกลับไว สะดวกคุยงานและส่งไฟล์</div>
+          </div>
+          <div class="channel-actions">
+            <button class="icon-action" type="button" data-copy="slo-slo01">คัดลอก ID</button>
+          </div>
+        </div>
+
+        <div class="panel channel-card" data-reveal style="--d: 190ms">
+          <div class="channel-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </div>
+          <div class="channel-info">
+            <div class="channel-label">Facebook</div>
+            <div class="channel-val">อัครพงษ์ มะสะพันธ์</div>
+            <div class="channel-sub">สแกน QR Code จากด้านหลังนามบัตรได้ทันที</div>
+          </div>
+          <div class="channel-actions">
+            <button class="icon-action" type="button" data-open-qr>ดู QR Code</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: 3D Contact Card + Quick Message Composer -->
+      <section aria-label="นามบัตร 3D และข้อความด่วน">
+        <div class="panel qr-showcase" data-reveal="scale" style="--d: 70ms">
+          <div class="contact-3d-wrap" id="contactCard3d" title="แตะเพื่อพลิกดูด้านหน้า–ด้านหลัง">
+            <div class="contact-3d">
+              <div class="contact-3d-face">
+                <img src="images/card-back.png" alt="ด้านหลังการ์ด QR Code ติดต่อ" />
+              </div>
+              <div class="contact-3d-face contact-3d-front">
+                <img src="images/card-front.png" alt="ด้านหน้าการ์ด อัครพงษ์ มะสะพันธ์" />
+              </div>
+            </div>
+          </div>
+          <div class="qr-meta">
+            <h3>สแกน QR หรือพลิกนามบัตร 3D</h3>
+            <p>แตะที่การ์ดเพื่อพลิกดูทั้ง 2 ด้าน หรือกดขยายเพื่อสแกน QR Code บนหน้าจอได้สะดวก</p>
+            <div class="qr-btn-row">
+              <button class="btn btn-primary" type="button" data-open-qr style="padding: 0.56rem 1rem; font-size: 0.83rem;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                ขยาย QR Code
+              </button>
+              <button class="btn" type="button" id="flipContactBtn" style="padding: 0.56rem 0.95rem; font-size: 0.83rem;">พลิกการ์ด</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" data-reveal style="--d: 140ms">
+          <div class="composer-title">ร่างข้อความติดต่อด่วน</div>
+          <div class="composer-sub">เลือกหัวข้อแล้วพิมพ์สั้นๆ ระบบจะจัดรูปแบบให้พร้อมส่งทางอีเมลหรือคัดลอกส่งใน LINE</div>
+
+          <div class="topic-row" role="group" aria-label="เลือกหัวข้อ">
+            <button class="topic-chip active" type="button" data-topic="ชวนสัมภาษณ์งาน">ชวนสัมภาษณ์งาน</button>
+            <button class="topic-chip" type="button" data-topic="โอกาสการทำงานกับ TerraHop">ร่วมงาน TerraHop</button>
+            <button class="topic-chip" type="button" data-topic="สอบถามผลงาน AI & สื่อดิจิทัล">สอบถามผลงาน AI</button>
+            <button class="topic-chip" type="button" data-topic="พูดคุยติดต่อทั่วไป">พูดคุยทั่วไป</button>
+          </div>
+
+          <div class="field-group">
+            <input class="field-input" id="senderName" type="text" placeholder="ชื่อผู้ติดต่อ / ชื่อบริษัท (ไม่บังคับ)" autocomplete="name" />
+            <textarea class="field-input" id="senderMsg" placeholder="พิมพ์ข้อความสั้นๆ เช่น สนใจนัดพูดคุยเรื่องตำแหน่งงานหรือผลงาน..."></textarea>
+          </div>
+
+          <div class="composer-actions">
+            <button class="btn btn-primary" type="button" id="sendMailBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              ส่งข้อความทางอีเมล
+            </button>
+            <button class="btn" type="button" id="copyMsgBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              คัดลอกส่งทาง LINE
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="page-nav" data-reveal>
+      <a class="btn" href="experience.html">← ย้อนกลับหน้าประสบการณ์</a>
+      <a class="btn btn-primary" href="index.html">กลับหน้าแรก →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div>© 2026 อัครพงษ์ มะสะพันธ์ (ป้าย) · Akarapong Masapunt · Portfolio</div>
+    <a class="footer-replay" href="index.html?intro=1">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      เล่นแอนิเมชันเปิดเว็บอีกครั้ง
+    </a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">คัดลอกแล้ว</div>
+
+  <div class="modal-bg" id="qrModal" role="dialog" aria-modal="true" aria-label="QR Code ช่องทางติดต่อ">
+    <div class="modal-card">
+      <button class="modal-close" type="button" aria-label="ปิด">✕</button>
+      <img src="images/card-back.png" alt="Contact Me QR Code" />
+    </div>
+  </div>
+
+  <script src="site.js"></script>
+  <script>
+    (function () {
+      const card3d = document.getElementById('contactCard3d');
+      const flipBtn = document.getElementById('flipContactBtn');
+      const toggleFlip = () => card3d && card3d.classList.toggle('flipped');
+      if (card3d) card3d.addEventListener('click', toggleFlip);
+      if (flipBtn) flipBtn.addEventListener('click', toggleFlip);
+
+      let selectedTopic = 'ชวนสัมภาษณ์งาน';
+      document.querySelectorAll('.topic-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.topic-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          selectedTopic = chip.dataset.topic || chip.textContent.trim();
+        });
+      });
+
+      function buildMessage() {
+        const name = (document.getElementById('senderName').value || '').trim();
+        const msg = (document.getElementById('senderMsg').value || '').trim();
+        const intro = name ? `สวัสดีครับคุณป้าย จาก ${name}` : 'สวัสดีครับคุณป้าย';
+        const body = msg || `ติดต่อมาจาก Portfolio เรื่อง "${selectedTopic}" สะดวกพูดคุยเพิ่มเติมไหมครับ`;
+        return {
+          subject: `[Portfolio] ${selectedTopic}${name ? ' — ' + name : ''}`,
+          body: `${intro}\n\nหัวข้อ: ${selectedTopic}\n${body}`
+        };
+      }
+
+      document.getElementById('sendMailBtn').addEventListener('click', () => {
+        const { subject, body } = buildMessage();
+        window.location.href = `mailto:pry8524@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.showToast('กำลังเปิดแอปอีเมลพร้อมข้อความที่ร่างไว้');
+      });
+
+      document.getElementById('copyMsgBtn').addEventListener('click', () => {
+        const { body } = buildMessage();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(body).catch(() => {});
+        }
+        window.showToast('คัดลอกข้อความเรียบร้อย พร้อมวางส่งทาง LINE (slo-slo01)');
+      });
+    })();
+  </script>
+</body>
+</html>

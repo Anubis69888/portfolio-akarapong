@@ -1,0 +1,755 @@
+/* ==========================================================================
+   Akarapong Masapunt — Shared Obsidian & Electric Amethyst Design System
+   60fps compositor-first motion, View Transitions, and responsive layout
+   ========================================================================== */
+
+:root {
+  --bg: #05030a;
+  --bg-2: #0c0717;
+  --surface: rgba(17, 11, 30, 0.72);
+  --surface-strong: rgba(23, 15, 42, 0.86);
+  --surface-hover: rgba(29, 19, 52, 0.90);
+  --border: rgba(216, 180, 254, 0.13);
+  --border-strong: rgba(168, 85, 247, 0.48);
+  --purple-deep: #4c1d95;
+  --purple: #7c3aed;
+  --purple-bright: #a855f7;
+  --purple-glow: rgba(168, 85, 247, 0.38);
+  --lavender: #ddd6fe;
+  --lavender-soft: #ede9fe;
+  --text: #faf8ff;
+  --muted: #a69bb8;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --container: 1140px;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Native Cross-Document View Transitions (Chrome/Edge/Safari progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: 0.28s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  ::view-transition-group(site-nav) {
+    animation: none;
+  }
+
+  ::view-transition-group(nav-active-pill) {
+    animation-duration: 0.34s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html:active-view-transition-type(forward)::view-transition-old(root) {
+    animation: vt-out-left 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  html:active-view-transition-type(forward)::view-transition-new(root) {
+    animation: vt-in-right 0.30s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html:active-view-transition-type(backward)::view-transition-old(root) {
+    animation: vt-out-right 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  html:active-view-transition-type(backward)::view-transition-new(root) {
+    animation: vt-in-left 0.30s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes vt-out-left {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(-24px, 0, 0); }
+}
+@keyframes vt-in-right {
+  from { opacity: 0; transform: translate3d(24px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes vt-out-right {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(24px, 0, 0); }
+}
+@keyframes vt-in-left {
+  from { opacity: 0; transform: translate3d(-24px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: clip;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top scroll progress beam (compositor-only scaleX) */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 90;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #6d28d9, #a855f7, #e9d5ff);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.7);
+  will-change: transform;
+}
+
+/* Layered obsidian & silk aurora backdrop */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 72% 48% at 50% -8%, rgba(124, 58, 237, 0.20) 0%, transparent 70%),
+    radial-gradient(ellipse 52% 46% at 88% 22%, rgba(147, 51, 234, 0.14) 0%, transparent 68%),
+    radial-gradient(ellipse 50% 44% at 12% 84%, rgba(91, 33, 182, 0.15) 0%, transparent 70%);
+}
+
+.bg-layer::before {
+  content: '';
+  position: absolute;
+  right: -14vw;
+  top: -10vh;
+  width: 58vw;
+  height: 115vh;
+  background: linear-gradient(142deg, rgba(139, 92, 246, 0.14) 0%, rgba(76, 29, 149, 0.04) 46%, transparent 70%);
+  transform: skewX(-18deg);
+}
+
+.bg-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(233, 213, 255, 0.10) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse 75% 60% at 50% 24%, #000 18%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 24%, #000 18%, transparent 78%);
+  opacity: 0.45;
+}
+
+/* Compositor-only desktop cursor spotlight */
+#spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.11) 0%, rgba(124, 58, 237, 0.04) 36%, transparent 68%);
+  pointer-events: none;
+  transform: translate3d(-999px, -999px, 0);
+  will-change: transform;
+  z-index: 1;
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #spotlight {
+    display: block;
+  }
+}
+
+/* ==========================================================================
+   Floating Animated Navigation Bar with Sliding Glowing Pill Indicator
+   ========================================================================== */
+.nav-wrap {
+  position: fixed;
+  top: max(0.85rem, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 70;
+  padding: 0 0.65rem;
+  pointer-events: none;
+}
+
+nav.site-nav {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.34rem;
+  border-radius: 999px;
+  background: rgba(11, 7, 22, 0.80);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(216, 180, 254, 0.16);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.56),
+    0 0 28px rgba(124, 58, 237, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  view-transition-name: site-nav;
+  max-width: 100%;
+}
+
+/* Animated sliding active indicator pill */
+.nav-indicator {
+  position: absolute;
+  top: 0.34rem;
+  bottom: 0.34rem;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6d28d9 0%, #8b3cf7 52%, #a855f7 100%);
+  box-shadow:
+    0 6px 22px rgba(147, 51, 234, 0.52),
+    0 0 0 1px rgba(233, 213, 255, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, width, opacity;
+  view-transition-name: nav-active-pill;
+}
+
+.nav-indicator::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #f5e8ff, transparent);
+  opacity: 0.9;
+}
+
+.nav-indicator.is-ready {
+  opacity: 1;
+}
+
+.nav-indicator.is-animated {
+  transition:
+    transform 0.38s var(--ease-spring),
+    width 0.38s var(--ease-spring),
+    opacity 0.22s ease;
+}
+
+nav.site-nav a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: clamp(0.73rem, 2.1vw, 0.85rem);
+  font-weight: 500;
+  padding: 0.46rem clamp(0.62rem, 2.1vw, 1.02rem);
+  border-radius: 999px;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.22s ease, transform 0.14s var(--ease-spring);
+}
+
+nav.site-nav a svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.72;
+  transition: opacity 0.22s ease, transform 0.24s var(--ease-spring);
+}
+
+nav.site-nav a:hover {
+  color: #fff;
+}
+
+nav.site-nav a:hover svg {
+  opacity: 1;
+  transform: translate3d(0, -1px, 0);
+}
+
+nav.site-nav a:active,
+nav.site-nav a.is-pressing {
+  transform: scale(0.94);
+}
+
+nav.site-nav a.active,
+nav.site-nav a[aria-current="page"] {
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
+}
+
+nav.site-nav a.active svg,
+nav.site-nav a[aria-current="page"] svg {
+  opacity: 1;
+}
+
+/* Fallback static highlight before JS measures pill */
+html:not(.js-ready) nav.site-nav a.active {
+  background: linear-gradient(135deg, #6d28d9, #a855f7);
+}
+
+/* Subtle press pulse ring */
+.nav-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(233, 213, 255, 0.36) 0%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  animation: nav-press-pulse 0.42s var(--ease-out-expo) forwards;
+}
+
+@keyframes nav-press-pulse {
+  0% { opacity: 0.85; transform: scale(0.76); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+
+@media (max-width: 560px) {
+  nav.site-nav a svg {
+    display: none;
+  }
+  nav.site-nav a {
+    padding: 0.44rem 0.62rem;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 375px) {
+  nav.site-nav a {
+    padding: 0.42rem 0.48rem;
+    font-size: 0.72rem;
+  }
+}
+
+/* ==========================================================================
+   Shared Layout, Typography, Glass Panels & Micro-Interactions
+   ========================================================================== */
+.container {
+  position: relative;
+  z-index: 2;
+  max-width: var(--container);
+  width: 100%;
+  margin: 0 auto;
+  padding-left: clamp(1rem, 4vw, 2rem);
+  padding-right: clamp(1rem, 4vw, 2rem);
+}
+
+.page-main {
+  padding-top: clamp(5.8rem, 11vh, 7.6rem);
+  padding-bottom: 3.5rem;
+  flex: 1;
+}
+
+.page-hero {
+  margin-bottom: clamp(2rem, 4.5vw, 2.85rem);
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--purple-bright);
+  font-weight: 600;
+  margin-bottom: 0.55rem;
+}
+
+.kicker::before {
+  content: '';
+  width: 22px;
+  height: 1.5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--purple-bright), transparent);
+}
+
+.page-title {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 0.65rem;
+  color: #fff;
+}
+
+.page-title .accent {
+  color: var(--lavender);
+}
+
+.page-subtitle {
+  color: var(--muted);
+  font-size: clamp(0.95rem, 2.2vw, 1.05rem);
+  max-width: 640px;
+  font-weight: 300;
+}
+
+.sec-title {
+  font-size: clamp(1.25rem, 3vw, 1.62rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 2.75rem 0 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #fff;
+}
+
+.sec-title svg {
+  flex-shrink: 0;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 960px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 820px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .grid-4 { grid-template-columns: 1fr; }
+}
+
+/* Signature Glass Panel with cursor-following radial sheen */
+.panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(165deg, rgba(24, 16, 42, 0.78) 0%, rgba(13, 8, 24, 0.78) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(1.3rem, 2.8vw, 1.85rem);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    transform 0.32s var(--ease-spring),
+    border-color 0.25s ease,
+    box-shadow 0.32s ease;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(168, 85, 247, 0.16),
+    transparent 62%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.panel:hover::before {
+  opacity: 1;
+}
+
+.panel:hover {
+  border-color: var(--border-strong);
+  transform: translate3d(0, -4px, 0);
+  box-shadow:
+    0 22px 50px rgba(0, 0, 0, 0.48),
+    0 0 32px rgba(124, 58, 237, 0.16),
+    inset 0 1px 0 rgba(233, 213, 255, 0.16);
+}
+
+.panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Buttons */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  padding: 0.78rem 1.35rem;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  color: var(--lavender);
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    transform 0.22s var(--ease-spring),
+    background 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.25s ease,
+    color 0.2s ease;
+}
+
+.btn:hover {
+  color: #fff;
+  border-color: var(--border-strong);
+  background: rgba(168, 85, 247, 0.16);
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6d28d9 0%, #8b3cf7 55%, #a855f7 100%);
+  color: #fff;
+  border-color: rgba(233, 213, 255, 0.25);
+  box-shadow:
+    0 10px 28px rgba(124, 58, 237, 0.40),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #7c3aed 0%, #9b4dff 55%, #b46bff 100%);
+  border-color: rgba(233, 213, 255, 0.45);
+  box-shadow:
+    0 16px 36px rgba(147, 51, 234, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+/* Bottom Page Navigation */
+.page-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  flex-wrap: wrap;
+}
+
+/* Scroll-triggered reveal animation (progressive enhancement) */
+html.js-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.62s var(--ease-out-expo) var(--d, 0ms),
+    transform 0.62s var(--ease-out-expo) var(--d, 0ms);
+  will-change: opacity, transform;
+}
+
+html.js-ready [data-reveal="scale"] {
+  transform: translate3d(0, 14px, 0) scale(0.97);
+}
+
+html.js-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.35rem + env(safe-area-inset-bottom));
+  transform: translate3d(-50%, 96px, 0);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(22, 13, 42, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-strong);
+  color: #fff;
+  padding: 0.68rem 1.25rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62), 0 0 24px rgba(147, 51, 234, 0.28);
+  z-index: 140;
+  opacity: 0;
+  transition: transform 0.34s var(--ease-spring), opacity 0.26s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.toast.show {
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+}
+
+/* QR Modal */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 2, 10, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 130;
+  padding: 1.25rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.modal-bg.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.modal-card {
+  position: relative;
+  width: min(90vw, 360px);
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.78), 0 0 40px rgba(124, 58, 237, 0.24);
+  transform: scale(0.92) translate3d(0, 12px, 0);
+  transition: transform 0.34s var(--ease-spring);
+}
+
+.modal-bg.open .modal-card {
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+.modal-card img {
+  width: 100%;
+  display: block;
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(7, 5, 12, 0.82);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, transform 0.2s var(--ease-spring);
+}
+
+.modal-close:hover {
+  background: rgba(124, 58, 237, 0.85);
+  transform: scale(1.06);
+}
+
+/* Footer */
+footer.site-footer {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 2.2rem 1rem calc(2.2rem + env(safe-area-inset-bottom));
+  color: var(--muted);
+  font-size: 0.82rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.footer-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.75rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 180, 254, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.footer-replay:hover {
+  color: var(--lavender);
+  border-color: var(--border-strong);
+  background: rgba(124, 58, 237, 0.16);
+}
+
+/* Respect reduced motion cleanly (Modern Web Guidance) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .nav-indicator.is-animated,
+  html.js-ready [data-reveal],
+  .panel,
+  .btn,
+  .modal-card,
+  .toast {
+    transition-duration: 0.01ms !important;
+  }
+
+  html.js-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .scroll-progress {
+    display: none;
+  }
+}
