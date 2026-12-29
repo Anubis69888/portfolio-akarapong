@@ -253,13 +253,17 @@
       width: 100%;
     }
     .card-footer-slot {
-      margin-top: 1.15rem;
+      margin-top: 0.5rem;
       min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 100%;
+      display: grid;
+      place-items: center;
       position: relative;
       z-index: 8;
+    }
+    .card-hint,
+    .qr-zoom-btn {
+      grid-area: 1 / 1;
     }
     .card-hint {
       font-size: 0.78rem;
@@ -275,7 +279,6 @@
       opacity: 0;
       transform: translateY(-6px);
       pointer-events: none;
-      position: absolute;
     }
     .qr-zoom-btn {
       display: inline-flex;
