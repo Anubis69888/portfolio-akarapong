@@ -26,14 +26,14 @@
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Native Cross-Document View Transitions (Chrome/Edge/Safari progressive enhancement) */
+/* Native Cross-Document View Transitions (Back/Forward progressive enhancement) */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
   }
 
   ::view-transition-group(root) {
-    animation-duration: 0.28s;
+    animation-duration: 0.34s;
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -42,40 +42,46 @@
   }
 
   ::view-transition-group(nav-active-pill) {
-    animation-duration: 0.34s;
+    animation-duration: 0.36s;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   html:active-view-transition-type(forward)::view-transition-old(root) {
-    animation: vt-out-left 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+    animation: vt-out-left 0.28s cubic-bezier(0.4, 0, 1, 1) both;
   }
   html:active-view-transition-type(forward)::view-transition-new(root) {
-    animation: vt-in-right 0.30s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: vt-in-right 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   html:active-view-transition-type(backward)::view-transition-old(root) {
-    animation: vt-out-right 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+    animation: vt-out-right 0.28s cubic-bezier(0.4, 0, 1, 1) both;
   }
   html:active-view-transition-type(backward)::view-transition-new(root) {
-    animation: vt-in-left 0.30s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: vt-in-left 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
   }
 }
 
 @keyframes vt-out-left {
-  from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to { opacity: 0; transform: translate3d(-24px, 0, 0); }
+  from { opacity: 1; transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+  to { opacity: 0; transform: perspective(1200px) translate3d(-40px, 0, -40px) rotateY(6deg) scale(0.96); }
 }
 @keyframes vt-in-right {
-  from { opacity: 0; transform: translate3d(24px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0; transform: perspective(1200px) translate3d(40px, 0, -40px) rotateY(-6deg) scale(0.96); }
+  to { opacity: 1; transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1); }
 }
 @keyframes vt-out-right {
-  from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to { opacity: 0; transform: translate3d(24px, 0, 0); }
+  from { opacity: 1; transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+  to { opacity: 0; transform: perspective(1200px) translate3d(40px, 0, -40px) rotateY(-6deg) scale(0.96); }
 }
 @keyframes vt-in-left {
-  from { opacity: 0; transform: translate3d(-24px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0; transform: perspective(1200px) translate3d(-40px, 0, -40px) rotateY(6deg) scale(0.96); }
+  to { opacity: 1; transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1); }
 }
 
 * {
@@ -712,16 +718,425 @@ footer.site-footer {
   background: rgba(124, 58, 237, 0.16);
 }
 
+/* ==========================================================================
+   Cinematic 60/120fps Page Transition — Electric Amethyst 3D Card Portal
+   Pure compositor transform + opacity (zero backdrop-filter, zero SVG blur)
+   Floating navbar (z-index: 70) remains pinned above transition (z-index: 65)
+   ========================================================================== */
+
+/* Zero-flash first-paint shield when arriving from another page */
+html.pt-boot-shield body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 58% at 50% 48%, rgba(88, 28, 135, 0.96) 0%, rgba(16, 8, 34, 0.985) 54%, rgba(5, 3, 10, 0.996) 100%);
+}
+
+/* Main transition stage (unmounted / display:none when idle = zero GPU cost) */
+.pt-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  perspective: 1200px;
+}
+
+.pt-stage.is-active {
+  display: flex;
+}
+
+.pt-stage.is-leaving {
+  pointer-events: auto;
+}
+
+/* Deep obsidian-amethyst portal backdrop */
+.pt-backdrop {
+  position: absolute;
+  inset: -6%;
+  background:
+    radial-gradient(ellipse 76% 56% at 50% 48%, rgba(109, 40, 217, 0.44) 0%, rgba(28, 12, 58, 0.96) 46%, rgba(5, 3, 10, 0.995) 88%);
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(1.04);
+  will-change: transform, opacity;
+}
+
+/* Volumetric electric-violet energy light waves (soft on all edges, zero blur filter) */
+.pt-ribbon {
+  position: absolute;
+  left: -35%;
+  right: -35%;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.pt-ribbon-1 {
+  top: 50%;
+  height: clamp(220px, 44vh, 380px);
+  margin-top: calc(clamp(220px, 44vh, 380px) * -0.5);
+  background:
+    radial-gradient(ellipse 52% 24% at 50% 50%, rgba(233, 213, 255, 0.42) 0%, rgba(168, 85, 247, 0.36) 34%, rgba(124, 58, 237, 0.12) 64%, transparent 78%),
+    radial-gradient(ellipse 68% 12% at 50% 52%, rgba(245, 232, 255, 0.56) 0%, rgba(192, 132, 252, 0.24) 44%, transparent 72%);
+  transform: translate3d(0, 0, 0) rotate(-12deg) scaleY(0.8);
+}
+
+.pt-ribbon-2 {
+  top: 50%;
+  height: clamp(120px, 24vh, 210px);
+  margin-top: calc(clamp(120px, 24vh, 210px) * -0.5 + 14px);
+  background:
+    radial-gradient(ellipse 58% 16% at 50% 50%, rgba(255, 255, 255, 0.72) 0%, rgba(216, 180, 254, 0.48) 28%, rgba(147, 51, 234, 0.16) 58%, transparent 76%);
+  transform: translate3d(0, 0, 0) rotate(-8deg) scaleY(0.65);
+}
+
+/* Luminous floor portal ring beneath the emblem card */
+.pt-ring-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(230px, 56vw, 410px);
+  height: clamp(230px, 56vw, 410px);
+  margin-left: calc(clamp(230px, 56vw, 410px) * -0.5);
+  margin-top: calc(clamp(230px, 56vw, 410px) * -0.5 + clamp(72px, 12vh, 110px));
+  transform: rotateX(75deg) scale(0.55);
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.pt-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(192, 132, 252, 0.78);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.28) 0%, rgba(124, 58, 237, 0.08) 52%, transparent 72%);
+}
+
+.pt-ring-inner {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(233, 213, 255, 0.6);
+}
+
+/* 3D Rotating Holographic Glass Card Deck */
+.pt-deck {
+  position: relative;
+  width: clamp(224px, 64vw, 310px);
+  height: clamp(146px, 24vh, 186px);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.pt-card-echo,
+.pt-card-main {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  border: 1px solid rgba(216, 180, 254, 0.42);
+  will-change: transform, opacity;
+}
+
+.pt-card-echo {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(192, 132, 252, 0.26), transparent 64%),
+    linear-gradient(148deg, rgba(124, 58, 237, 0.28), rgba(18, 9, 38, 0.62));
+}
+
+.pt-echo-1 {
+  transform: translate3d(-44px, 10px, -55px) rotateY(-20deg) rotateZ(-5.5deg) scale(0.92);
+  opacity: 0.68;
+  border-color: rgba(216, 180, 254, 0.52);
+}
+
+.pt-echo-2 {
+  transform: translate3d(44px, -8px, -82px) rotateY(20deg) rotateZ(5.5deg) scale(0.87);
+  opacity: 0.46;
+  border-color: rgba(192, 132, 252, 0.42);
+}
+
+@media (max-width: 520px) {
+  .pt-echo-1 {
+    transform: translate3d(-26px, 8px, -45px) rotateY(-18deg) rotateZ(-5deg) scale(0.92);
+  }
+  .pt-echo-2 {
+    transform: translate3d(26px, -6px, -68px) rotateY(18deg) rotateZ(5deg) scale(0.87);
+  }
+}
+
+.pt-card-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 1.15rem 1.35rem;
+  text-align: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(192, 132, 252, 0.28) 0%, transparent 62%),
+    linear-gradient(150deg, rgba(42, 19, 86, 0.94) 0%, rgba(15, 8, 30, 0.97) 100%);
+  border-color: rgba(216, 180, 254, 0.5);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+/* Specular light sweep sheen across the glass card */
+.pt-card-main::before {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(243, 232, 255, 0.26) 50%,
+    transparent 62%
+  );
+  transform: translate3d(-45%, 0, 0);
+  pointer-events: none;
+}
+
+.pt-monogram {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(124, 58, 237, 0.42), rgba(46, 16, 101, 0.72));
+  border: 1px solid rgba(233, 213, 255, 0.48);
+}
+
+.pt-monogram svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.pt-kicker {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lavender);
+  opacity: 0.88;
+}
+
+.pt-title {
+  font-size: clamp(0.98rem, 3.4vw, 1.18rem);
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.pt-line {
+  width: 58px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #c084fc, #f5e8ff, #c084fc, transparent);
+  margin-top: 0.1rem;
+}
+
+/* Subtle geometric floating prism diamonds */
+.pt-shard {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(233, 213, 255, 0.65);
+  background: rgba(168, 85, 247, 0.35);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.pt-shard.s1 { top: -14px; left: -18px; width: 12px; height: 12px; }
+.pt-shard.s2 { bottom: -10px; right: -22px; width: 9px; height: 9px; }
+.pt-shard.s3 { top: 24%; right: -34px; width: 7px; height: 7px; opacity: 0.7; }
+
+/* ---- Motion Keyframes (strictly inside no-preference) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Outgoing page 3D tilt-away */
+  html.pt-leaving.pt-dir-forward header.hero,
+  html.pt-leaving.pt-dir-forward main.page-main,
+  html.pt-leaving.pt-dir-forward body[data-page="index"] > section.container,
+  html.pt-leaving.pt-dir-forward footer.site-footer {
+    animation: pt-page-out-fwd 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+
+  html.pt-leaving.pt-dir-backward header.hero,
+  html.pt-leaving.pt-dir-backward main.page-main,
+  html.pt-leaving.pt-dir-backward body[data-page="index"] > section.container,
+  html.pt-leaving.pt-dir-backward footer.site-footer {
+    animation: pt-page-out-bwd 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+
+  /* Incoming page 3D unfold settle */
+  html.pt-reveal.pt-dir-forward header.hero,
+  html.pt-reveal.pt-dir-forward main.page-main,
+  html.pt-reveal.pt-dir-forward body[data-page="index"] > section.container,
+  html.pt-reveal.pt-dir-forward footer.site-footer {
+    animation: pt-page-in-fwd 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.pt-reveal.pt-dir-backward header.hero,
+  html.pt-reveal.pt-dir-backward main.page-main,
+  html.pt-reveal.pt-dir-backward body[data-page="index"] > section.container,
+  html.pt-reveal.pt-dir-backward footer.site-footer {
+    animation: pt-page-in-bwd 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Curtain & 3D Deck — EXIT (covers viewport smoothly in 290ms) */
+  .pt-stage.is-leaving .pt-backdrop {
+    animation: pt-backdrop-in 0.27s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .pt-stage.is-leaving .pt-ring-wrap {
+    animation: pt-ring-in 0.29s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .pt-stage.is-leaving.dir-forward .pt-ribbon-1 {
+    animation: pt-ribbon-in-fwd 0.30s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .pt-stage.is-leaving.dir-forward .pt-ribbon-2 {
+    animation: pt-ribbon-in-fwd 0.28s 0.03s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .pt-stage.is-leaving.dir-backward .pt-ribbon-1 {
+    animation: pt-ribbon-in-bwd 0.30s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .pt-stage.is-leaving.dir-backward .pt-ribbon-2 {
+    animation: pt-ribbon-in-bwd 0.28s 0.03s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .pt-stage.is-leaving.dir-forward .pt-deck {
+    animation: pt-deck-in-fwd 0.29s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .pt-stage.is-leaving.dir-backward .pt-deck {
+    animation: pt-deck-in-bwd 0.29s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .pt-stage.is-leaving .pt-card-main::before {
+    animation: pt-sheen 0.30s ease-out forwards;
+  }
+
+  /* Curtain & 3D Deck — ENTER (opens smoothly on destination page in 420ms) */
+  .pt-stage.is-entering .pt-backdrop {
+    animation: pt-backdrop-out 0.40s 0.04s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .pt-stage.is-entering .pt-ring-wrap {
+    animation: pt-ring-out 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .pt-stage.is-entering.dir-forward .pt-ribbon-1 {
+    animation: pt-ribbon-out-fwd 0.40s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .pt-stage.is-entering.dir-forward .pt-ribbon-2 {
+    animation: pt-ribbon-out-fwd 0.36s 0.02s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .pt-stage.is-entering.dir-backward .pt-ribbon-1 {
+    animation: pt-ribbon-out-bwd 0.40s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .pt-stage.is-entering.dir-backward .pt-ribbon-2 {
+    animation: pt-ribbon-out-bwd 0.36s 0.02s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .pt-stage.is-entering.dir-forward .pt-deck {
+    animation: pt-deck-out-fwd 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .pt-stage.is-entering.dir-backward .pt-deck {
+    animation: pt-deck-out-bwd 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@keyframes pt-page-out-fwd {
+  from { opacity: 1; transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+  to { opacity: 0; transform: perspective(1200px) translate3d(-44px, 0, -56px) rotateY(7deg) scale(0.96); }
+}
+@keyframes pt-page-out-bwd {
+  from { opacity: 1; transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+  to { opacity: 0; transform: perspective(1200px) translate3d(44px, 0, -56px) rotateY(-7deg) scale(0.96); }
+}
+@keyframes pt-page-in-fwd {
+  from { opacity: 0; transform: perspective(1200px) translate3d(40px, 0, -48px) rotateY(-6deg) scale(0.97); }
+  to { opacity: 1; transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+}
+@keyframes pt-page-in-bwd {
+  from { opacity: 0; transform: perspective(1200px) translate3d(-40px, 0, -48px) rotateY(6deg) scale(0.97); }
+  to { opacity: 1; transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+}
+
+@keyframes pt-backdrop-in {
+  from { opacity: 0; transform: scale(1.06); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pt-backdrop-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.04); }
+}
+
+@keyframes pt-ring-in {
+  from { opacity: 0; transform: rotateX(75deg) scale(0.5); }
+  to { opacity: 0.92; transform: rotateX(75deg) scale(1); }
+}
+@keyframes pt-ring-out {
+  from { opacity: 0.92; transform: rotateX(75deg) scale(1); }
+  to { opacity: 0; transform: rotateX(75deg) scale(1.34); }
+}
+
+@keyframes pt-ribbon-in-fwd {
+  from { opacity: 0; transform: translate3d(34vw, 0, 0) rotate(-11deg) scaleY(0.55); }
+  65% { opacity: 0.95; }
+  to { opacity: 0.78; transform: translate3d(0, 0, 0) rotate(-11deg) scaleY(0.85); }
+}
+@keyframes pt-ribbon-out-fwd {
+  from { opacity: 0.78; transform: translate3d(0, 0, 0) rotate(-11deg) scaleY(0.85); }
+  to { opacity: 0; transform: translate3d(-38vw, 0, 0) rotate(-11deg) scaleY(0.45); }
+}
+@keyframes pt-ribbon-in-bwd {
+  from { opacity: 0; transform: translate3d(-34vw, 0, 0) rotate(11deg) scaleY(0.55); }
+  65% { opacity: 0.95; }
+  to { opacity: 0.78; transform: translate3d(0, 0, 0) rotate(11deg) scaleY(0.85); }
+}
+@keyframes pt-ribbon-out-bwd {
+  from { opacity: 0.78; transform: translate3d(0, 0, 0) rotate(11deg) scaleY(0.85); }
+  to { opacity: 0; transform: translate3d(38vw, 0, 0) rotate(11deg) scaleY(0.45); }
+}
+
+@keyframes pt-deck-in-fwd {
+  from { opacity: 0; transform: translate3d(26vw, 8px, -120px) rotateY(-28deg) scale(0.84); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+}
+@keyframes pt-deck-out-fwd {
+  from { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+  to { opacity: 0; transform: translate3d(-26vw, -8px, -120px) rotateY(24deg) scale(0.86); }
+}
+@keyframes pt-deck-in-bwd {
+  from { opacity: 0; transform: translate3d(-26vw, 8px, -120px) rotateY(28deg) scale(0.84); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+}
+@keyframes pt-deck-out-bwd {
+  from { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) scale(1); }
+  to { opacity: 0; transform: translate3d(26vw, -8px, -120px) rotateY(-24deg) scale(0.86); }
+}
+
+@keyframes pt-sheen {
+  from { transform: translate3d(-45%, 0, 0); }
+  to { transform: translate3d(55%, 0, 0); }
+}
+
 /* Respect reduced motion cleanly (Modern Web Guidance) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+  .pt-stage,
+  html.pt-boot-shield body::after {
+    display: none !important;
   }
 
   .nav-indicator.is-animated,
@@ -730,7 +1145,7 @@ footer.site-footer {
   .btn,
   .modal-card,
   .toast {
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 
   html.js-ready [data-reveal] {

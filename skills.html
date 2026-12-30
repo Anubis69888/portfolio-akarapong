@@ -8,8 +8,44 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script>document.documentElement.classList.add('js-ready');</script>
-  <link rel="stylesheet" href="theme.css" />
+  <script>
+    (function () {
+      var r = document.documentElement;
+      r.classList.add('js-ready');
+      var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (rm) return;
+      var pt = null;
+      try {
+        var raw = sessionStorage.getItem('akarapong_pt_active');
+        if (raw) {
+          var d = JSON.parse(raw);
+          if (d && d.ts && (Date.now() - d.ts) < 5000) pt = d;
+        }
+      } catch (e) {}
+      if (pt) r.classList.add('pt-boot-shield');
+      if ('onpagereveal' in window) {
+        window.addEventListener('pagereveal', function (e) {
+          if (!e.viewTransition) return;
+          if (pt) { if (e.viewTransition.ready) e.viewTransition.ready.catch(function () {}); e.viewTransition.skipTransition(); return; }
+          var order = ['index', 'skills', 'education', 'experience', 'contact'];
+          var idxOf = function (u) {
+            try {
+              var f = (new URL(u, location.href).pathname.split('/').pop() || 'index.html').replace(/\.html$/i, '') || 'index';
+              var i = order.indexOf(f);
+              return i < 0 ? 0 : i;
+            } catch (err) { return 0; }
+          };
+          var act = window.navigation && window.navigation.activation;
+          if (act && act.from && act.entry) {
+            var a = idxOf(act.from.url), b = idxOf(act.entry.url);
+            if (a !== b) e.viewTransition.types.add(b > a ? 'forward' : 'backward');
+          }
+        });
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="theme.css?v=2" />
+  <link rel="expect" href="#page-top" blocking="render" />
   <style>
     /* Core Skill SVG Gauges */
     .rings-grid {
@@ -391,7 +427,7 @@
   </svg>
 
   <main class="container page-main">
-    <header class="page-hero" data-reveal>
+    <header class="page-hero" id="page-top" data-reveal>
       <div class="kicker">Skills &amp; Toolkit</div>
       <h1 class="page-title">ทักษะและ<span class="accent">ความสามารถ</span></h1>
       <p class="page-subtitle">รวมทักษะหลัก เครื่องมือ AI โปรแกรมสำนักงาน ตัวอย่างผลงานแบบโต้ตอบได้ และ Soft Skills ที่พร้อมนำมาใช้ทำงานจริง</p>
@@ -582,7 +618,7 @@
     </a>
   </footer>
 
-  <script src="site.js"></script>
+  <script src="site.js?v=2"></script>
   <script>
     (function () {
       const CIRCUMFERENCE = 2 * Math.PI * 42; // ~263.89
